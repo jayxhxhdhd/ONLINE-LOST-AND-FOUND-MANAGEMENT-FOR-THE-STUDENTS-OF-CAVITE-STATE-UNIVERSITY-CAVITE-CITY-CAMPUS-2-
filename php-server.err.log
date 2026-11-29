@@ -1,0 +1,205 @@
+[Fri Nov 27 01:29:11 2026] PHP 8.2.12 Development Server (http://127.0.0.1:8000) started
+[Fri Nov 27 01:29:12 2026] 127.0.0.1:50575 Accepted
+[Fri Nov 27 01:29:12 2026] 127.0.0.1:50575 [200]: GET /
+[Fri Nov 27 01:29:12 2026] 127.0.0.1:50575 Closing
+[Fri Nov 27 01:29:22 2026] 127.0.0.1:55218 Accepted
+[Fri Nov 27 01:29:30 2026] 127.0.0.1:55218 [200]: POST /api.php?action=login
+[Fri Nov 27 01:29:30 2026] 127.0.0.1:55218 Closing
+[Fri Nov 27 01:29:30 2026] 127.0.0.1:62908 Accepted
+[Fri Nov 27 01:29:30 2026] 127.0.0.1:53875 Accepted
+[Fri Nov 27 01:29:30 2026] 127.0.0.1:62908 [419]: POST /api.php?action=login
+[Fri Nov 27 01:29:30 2026] 127.0.0.1:62908 Closing
+[Fri Nov 27 01:29:30 2026] 127.0.0.1:51030 Accepted
+[Fri Nov 27 01:29:30 2026] 127.0.0.1:53875 [419]: POST /api.php?action=login
+[Fri Nov 27 01:29:30 2026] 127.0.0.1:53875 Closing
+[Fri Nov 27 01:29:30 2026] 127.0.0.1:51030 [419]: POST /api.php?action=login
+[Fri Nov 27 01:29:30 2026] 127.0.0.1:51030 Closing
+[Fri Nov 27 01:29:30 2026] 127.0.0.1:50641 Accepted
+[Fri Nov 27 01:29:34 2026] 127.0.0.1:50641 [200]: GET /admin-dashboard.php
+[Fri Nov 27 01:29:34 2026] 127.0.0.1:50641 Closing
+[Fri Nov 27 01:29:35 2026] 127.0.0.1:57266 Accepted
+[Fri Nov 27 01:29:35 2026] 127.0.0.1:54482 Accepted
+[Fri Nov 27 01:29:35 2026] 127.0.0.1:54482 [200]: GET /style.css
+[Fri Nov 27 01:29:35 2026] 127.0.0.1:57266 [200]: GET /assets/cvsu-logo-transparent.png
+[Fri Nov 27 01:29:35 2026] 127.0.0.1:54482 Closing
+[Fri Nov 27 01:29:35 2026] 127.0.0.1:57266 Closing
+[Fri Nov 27 01:29:36 2026] 127.0.0.1:51200 Accepted
+[Fri Nov 27 01:29:38 2026] 127.0.0.1:51200 [200]: GET /api.php?action=admin-summary
+[Fri Nov 27 01:29:38 2026] 127.0.0.1:51200 Closing
+[Fri Nov 27 01:29:38 2026] 127.0.0.1:52003 Accepted
+[Fri Nov 27 01:29:38 2026] 127.0.0.1:54821 Accepted
+[Fri Nov 27 01:29:41 2026] 127.0.0.1:52003 [200]: GET /api.php?action=admin-items
+[Fri Nov 27 01:29:41 2026] 127.0.0.1:52003 Closing
+[Fri Nov 27 01:29:41 2026] 127.0.0.1:51550 Accepted
+[Fri Nov 27 01:29:43 2026] 127.0.0.1:54821 [200]: GET /api.php?action=admin-claims
+[Fri Nov 27 01:29:43 2026] 127.0.0.1:54821 Closing
+[Fri Nov 27 01:29:43 2026] 127.0.0.1:51550 [200]: GET /style.css
+[Fri Nov 27 01:29:43 2026] 127.0.0.1:51550 Closing
+[Fri Nov 27 01:29:46 2026] 127.0.0.1:65079 Accepted
+[Fri Nov 27 01:29:47 2026] 127.0.0.1:65079 [200]: GET /admin-dashboard.php
+[Fri Nov 27 01:29:47 2026] 127.0.0.1:65079 Closing
+[Fri Nov 27 01:29:47 2026] 127.0.0.1:64739 Accepted
+[Fri Nov 27 01:29:47 2026] 127.0.0.1:64739 [200]: GET /style.css
+[Fri Nov 27 01:29:47 2026] 127.0.0.1:64739 Closing
+[Fri Nov 27 01:29:47 2026] 127.0.0.1:50292 Accepted
+[Fri Nov 27 01:29:47 2026] 127.0.0.1:50292 [200]: GET /assets/cvsu-logo-transparent.png
+[Fri Nov 27 01:29:47 2026] 127.0.0.1:50292 Closing
+[Fri Nov 27 01:29:47 2026] 127.0.0.1:53765 Accepted
+[Fri Nov 27 01:29:48 2026] 127.0.0.1:53765 [200]: GET /api.php?action=admin-summary
+[Fri Nov 27 01:29:48 2026] 127.0.0.1:53765 Closing
+[Fri Nov 27 01:29:48 2026] 127.0.0.1:50888 Accepted
+[Fri Nov 27 01:29:48 2026] 127.0.0.1:50598 Accepted
+[Fri Nov 27 01:29:49 2026] 127.0.0.1:50888 [200]: GET /api.php?action=admin-items
+[Fri Nov 27 01:29:49 2026] 127.0.0.1:50888 Closing
+[Fri Nov 27 01:29:49 2026] 127.0.0.1:57278 Accepted
+[Fri Nov 27 01:29:49 2026] 127.0.0.1:50598 [200]: GET /api.php?action=admin-claims
+[Fri Nov 27 01:29:49 2026] 127.0.0.1:50598 Closing
+[Fri Nov 27 01:29:49 2026] 127.0.0.1:57278 [200]: GET /style.css
+[Fri Nov 27 01:29:49 2026] 127.0.0.1:57278 Closing
+[Fri Nov 27 01:29:57 2026] 127.0.0.1:57605 Accepted
+[Fri Nov 27 01:29:58 2026] 127.0.0.1:57605 [200]: GET /
+[Fri Nov 27 01:29:58 2026] 127.0.0.1:57605 Closing
+[Fri Nov 27 01:29:58 2026] 127.0.0.1:61294 Accepted
+[Fri Nov 27 01:29:58 2026] 127.0.0.1:61294 [200]: GET /style.css
+[Fri Nov 27 01:29:58 2026] 127.0.0.1:61294 Closing
+[Fri Nov 27 01:29:58 2026] 127.0.0.1:60305 Accepted
+[Fri Nov 27 01:29:58 2026] 127.0.0.1:60305 [200]: GET /assets/cvsu-logo-transparent.png
+[Fri Nov 27 01:29:58 2026] 127.0.0.1:60305 Closing
+[Fri Nov 27 01:30:00 2026] 127.0.0.1:50594 Accepted
+[Fri Nov 27 01:30:00 2026] 127.0.0.1:50594 [200]: GET /api.php?action=current
+[Fri Nov 27 01:30:00 2026] 127.0.0.1:50594 Closing
+[Fri Nov 27 01:30:54 2026] 127.0.0.1:64092 Accepted
+[Fri Nov 27 01:30:54 2026] 127.0.0.1:64092 [404]: GET /favicon.ico - No such file or directory
+[Fri Nov 27 01:30:54 2026] 127.0.0.1:64092 Closing
+[Fri Nov 27 01:32:25 2026] 127.0.0.1:60054 Accepted
+[Fri Nov 27 01:32:26 2026] 127.0.0.1:60054 [200]: POST /api.php?action=logout
+[Fri Nov 27 01:32:26 2026] 127.0.0.1:60054 Closing
+[Fri Nov 27 01:32:27 2026] 127.0.0.1:54766 Accepted
+[Fri Nov 27 01:32:27 2026] 127.0.0.1:54766 [200]: GET /index.html
+[Fri Nov 27 01:32:27 2026] 127.0.0.1:54766 Closing
+[Fri Nov 27 01:32:28 2026] 127.0.0.1:59091 Accepted
+[Fri Nov 27 01:32:28 2026] 127.0.0.1:51157 Accepted
+[Fri Nov 27 01:32:28 2026] 127.0.0.1:59091 [200]: GET /style.css
+[Fri Nov 27 01:32:28 2026] 127.0.0.1:51157 [200]: GET /assets/cvsu-logo-transparent.png
+[Fri Nov 27 01:32:29 2026] 127.0.0.1:59091 Closing
+[Fri Nov 27 01:32:29 2026] 127.0.0.1:51157 Closing
+[Fri Nov 27 01:32:30 2026] 127.0.0.1:55438 Accepted
+[Fri Nov 27 01:32:30 2026] 127.0.0.1:55438 [200]: GET /api.php?action=current
+[Fri Nov 27 01:32:30 2026] 127.0.0.1:55438 Closing
+[Fri Nov 27 01:38:09 2026] 127.0.0.1:51380 Accepted
+[Fri Nov 27 01:38:09 2026] 127.0.0.1:52098 Accepted
+[Fri Nov 27 01:38:09 2026] 127.0.0.1:51380 [200]: GET /
+[Fri Nov 27 01:38:10 2026] 127.0.0.1:51380 Closing
+[Fri Nov 27 01:38:10 2026] 127.0.0.1:52098 [200]: GET /style.css
+[Fri Nov 27 01:38:10 2026] 127.0.0.1:64673 Accepted
+[Fri Nov 27 01:38:10 2026] 127.0.0.1:64673 [200]: GET /assets/cvsu-logo-transparent.png
+[Fri Nov 27 01:38:10 2026] 127.0.0.1:52098 Closing
+[Fri Nov 27 01:38:10 2026] 127.0.0.1:64673 Closing
+[Fri Nov 27 01:38:10 2026] 127.0.0.1:62853 Accepted
+[Fri Nov 27 01:38:11 2026] 127.0.0.1:62853 [200]: GET /api.php?action=current
+[Fri Nov 27 01:38:11 2026] 127.0.0.1:62853 Closing
+[Fri Nov 27 01:38:12 2026] 127.0.0.1:53534 Accepted
+[Fri Nov 27 01:38:12 2026] 127.0.0.1:53534 [200]: GET /register.html
+[Fri Nov 27 01:38:12 2026] 127.0.0.1:53534 Closing
+[Fri Nov 27 01:38:12 2026] 127.0.0.1:61007 Accepted
+[Fri Nov 27 01:38:12 2026] 127.0.0.1:63669 Accepted
+[Fri Nov 27 01:38:13 2026] 127.0.0.1:61007 [200]: GET /style.css
+[Fri Nov 27 01:38:13 2026] 127.0.0.1:61007 Closing
+[Fri Nov 27 01:38:13 2026] 127.0.0.1:63669 [200]: GET /api.php?action=current
+[Fri Nov 27 01:38:13 2026] 127.0.0.1:63669 Closing
+[Fri Nov 27 01:38:13 2026] 127.0.0.1:49775 Accepted
+[Fri Nov 27 01:38:13 2026] 127.0.0.1:49775 [200]: GET /assets/cvsu-logo-transparent.png
+[Fri Nov 27 01:38:13 2026] 127.0.0.1:49775 Closing
+[Fri Nov 27 01:39:28 2026] 127.0.0.1:53203 Accepted
+[Fri Nov 27 01:39:28 2026] 127.0.0.1:53203 [503]: POST /api.php?action=register
+[Fri Nov 27 01:39:28 2026] 127.0.0.1:53203 Closing
+[Fri Nov 27 01:39:54 2026] 127.0.0.1:60888 Accepted
+[Fri Nov 27 01:39:54 2026] 127.0.0.1:60888 [401]: GET /api.php?action=admin-smart-matches
+[Fri Nov 27 01:39:54 2026] 127.0.0.1:60888 Closing
+[Fri Nov 27 01:40:19 2026] 127.0.0.1:53662 Accepted
+[Fri Nov 27 01:40:20 2026] 127.0.0.1:53662 [200]: POST /api.php?action=login
+[Fri Nov 27 01:40:20 2026] 127.0.0.1:53662 Closing
+[Fri Nov 27 01:40:20 2026] 127.0.0.1:55351 Accepted
+[Fri Nov 27 01:40:21 2026] 127.0.0.1:55351 [200]: GET /admin-dashboard.php
+[Fri Nov 27 01:40:21 2026] 127.0.0.1:55351 Closing
+[Fri Nov 27 01:40:21 2026] 127.0.0.1:49439 Accepted
+[Fri Nov 27 01:40:21 2026] 127.0.0.1:49439 [200]: GET /style.css
+[Fri Nov 27 01:40:22 2026] 127.0.0.1:61759 Accepted
+[Fri Nov 27 01:40:22 2026] 127.0.0.1:49439 Closing
+[Fri Nov 27 01:40:22 2026] 127.0.0.1:61759 [200]: GET /assets/cvsu-logo-transparent.png
+[Fri Nov 27 01:40:22 2026] 127.0.0.1:61759 Closing
+[Fri Nov 27 01:40:22 2026] 127.0.0.1:63783 Accepted
+[Fri Nov 27 01:40:24 2026] 127.0.0.1:63783 [200]: GET /api.php?action=admin-summary
+[Fri Nov 27 01:40:24 2026] 127.0.0.1:63783 Closing
+[Fri Nov 27 01:40:24 2026] 127.0.0.1:57492 Accepted
+[Fri Nov 27 01:40:24 2026] 127.0.0.1:56914 Accepted
+[Fri Nov 27 01:40:24 2026] 127.0.0.1:57492 [200]: GET /api.php?action=admin-items
+[Fri Nov 27 01:40:24 2026] 127.0.0.1:57492 Closing
+[Fri Nov 27 01:40:24 2026] 127.0.0.1:65289 Accepted
+[Fri Nov 27 01:40:26 2026] 127.0.0.1:56914 [200]: GET /api.php?action=admin-claims
+[Fri Nov 27 01:40:26 2026] 127.0.0.1:56914 Closing
+[Fri Nov 27 01:40:26 2026] 127.0.0.1:60403 Accepted
+[Fri Nov 27 01:40:27 2026] 127.0.0.1:65289 [200]: GET /api.php?action=admin-smart-matches
+[Fri Nov 27 01:40:27 2026] 127.0.0.1:65289 Closing
+[Fri Nov 27 01:40:27 2026] 127.0.0.1:60403 [200]: GET /style.css
+[Fri Nov 27 01:40:27 2026] 127.0.0.1:60403 Closing
+[Fri Nov 27 01:40:29 2026] 127.0.0.1:59670 Accepted
+[Fri Nov 27 01:40:30 2026] 127.0.0.1:59670 [200]: GET /api.php?action=admin-smart-matches
+[Fri Nov 27 01:40:30 2026] 127.0.0.1:59670 Closing
+[Fri Nov 27 01:40:33 2026] 127.0.0.1:55978 Accepted
+[Fri Nov 27 01:40:33 2026] 127.0.0.1:55978 [200]: GET /browse-items.php
+[Fri Nov 27 01:40:33 2026] 127.0.0.1:55978 Closing
+[Fri Nov 27 01:40:33 2026] 127.0.0.1:64262 Accepted
+[Fri Nov 27 01:40:33 2026] 127.0.0.1:64262 [200]: GET /style.css
+[Fri Nov 27 01:40:33 2026] 127.0.0.1:64262 Closing
+[Fri Nov 27 01:40:33 2026] 127.0.0.1:62732 Accepted
+[Fri Nov 27 01:40:33 2026] 127.0.0.1:62732 [200]: GET /assets/cvsu-logo-transparent.png
+[Fri Nov 27 01:40:33 2026] 127.0.0.1:62732 Closing
+[Fri Nov 27 01:40:34 2026] 127.0.0.1:51276 Accepted
+[Fri Nov 27 01:40:35 2026] 127.0.0.1:51276 [200]: GET /api.php?action=admin-browse-summary
+[Fri Nov 27 01:40:35 2026] 127.0.0.1:51276 Closing
+[Fri Nov 27 01:40:35 2026] 127.0.0.1:63836 Accepted
+[Fri Nov 27 01:40:36 2026] 127.0.0.1:63836 [200]: GET /api.php?action=browse&q=&type=
+[Fri Nov 27 01:40:36 2026] 127.0.0.1:63836 Closing
+[Fri Nov 27 01:40:47 2026] 127.0.0.1:61488 Accepted
+[Fri Nov 27 01:40:48 2026] 127.0.0.1:61488 [200]: GET /admin-dashboard.php
+[Fri Nov 27 01:40:48 2026] 127.0.0.1:61488 Closing
+[Fri Nov 27 01:40:48 2026] 127.0.0.1:64994 Accepted
+[Fri Nov 27 01:40:48 2026] 127.0.0.1:64994 [200]: GET /style.css
+[Fri Nov 27 01:40:48 2026] 127.0.0.1:64994 Closing
+[Fri Nov 27 01:40:48 2026] 127.0.0.1:57684 Accepted
+[Fri Nov 27 01:40:48 2026] 127.0.0.1:57684 [200]: GET /assets/cvsu-logo-transparent.png
+[Fri Nov 27 01:40:48 2026] 127.0.0.1:57684 Closing
+[Fri Nov 27 01:40:49 2026] 127.0.0.1:54643 Accepted
+[Fri Nov 27 01:40:50 2026] 127.0.0.1:54643 [200]: GET /api.php?action=admin-summary
+[Fri Nov 27 01:40:50 2026] 127.0.0.1:54643 Closing
+[Fri Nov 27 01:40:50 2026] 127.0.0.1:52449 Accepted
+[Fri Nov 27 01:40:50 2026] 127.0.0.1:50478 Accepted
+[Fri Nov 27 01:40:51 2026] 127.0.0.1:52449 [200]: GET /api.php?action=admin-items
+[Fri Nov 27 01:40:51 2026] 127.0.0.1:52449 Closing
+[Fri Nov 27 01:40:51 2026] 127.0.0.1:58335 Accepted
+[Fri Nov 27 01:40:51 2026] 127.0.0.1:50478 [200]: GET /api.php?action=admin-claims
+[Fri Nov 27 01:40:51 2026] 127.0.0.1:50478 Closing
+[Fri Nov 27 01:40:52 2026] 127.0.0.1:58335 [200]: GET /api.php?action=admin-smart-matches
+[Fri Nov 27 01:40:52 2026] 127.0.0.1:58335 Closing
+[Fri Nov 27 01:45:09 2026] 127.0.0.1:51987 Accepted
+[Fri Nov 27 01:45:09 2026] 127.0.0.1:51987 [503]: POST /api.php?action=register
+[Fri Nov 27 01:45:09 2026] 127.0.0.1:51987 Closing
+[Fri Nov 27 01:45:22 2026] 127.0.0.1:60208 Accepted
+[Fri Nov 27 01:45:23 2026] 127.0.0.1:60208 [200]: GET /admin-accounts.php
+[Fri Nov 27 01:45:23 2026] 127.0.0.1:60208 Closing
+[Fri Nov 27 01:45:24 2026] 127.0.0.1:64734 Accepted
+[Fri Nov 27 01:45:24 2026] 127.0.0.1:64734 [200]: GET /style.css
+[Fri Nov 27 01:45:24 2026] 127.0.0.1:64734 Closing
+[Fri Nov 27 01:45:24 2026] 127.0.0.1:58686 Accepted
+[Fri Nov 27 01:45:24 2026] 127.0.0.1:58686 [200]: GET /assets/cvsu-logo-transparent.png
+[Fri Nov 27 01:45:24 2026] 127.0.0.1:58686 Closing
+[Fri Nov 27 01:45:24 2026] 127.0.0.1:51383 Accepted
+[Fri Nov 27 01:45:25 2026] 127.0.0.1:51383 [200]: GET /api.php?action=admin-summary
+[Fri Nov 27 01:45:25 2026] 127.0.0.1:51383 Closing
+[Fri Nov 27 01:45:25 2026] 127.0.0.1:60828 Accepted
+[Fri Nov 27 01:45:25 2026] 127.0.0.1:60828 [200]: GET /style.css
+[Fri Nov 27 01:45:25 2026] 127.0.0.1:60828 Closing
+[Fri Nov 27 01:45:37 2026] 127.0.0.1:63513 Accepted
+[Fri Nov 27 01:45:37 2026] 127.0.0.1:63513 [200]: POST /api.php?action=admin-user-role
+[Fri Nov 27 01:45:37 2026] 127.0.0.1:63513 Closing

@@ -1,0 +1,373 @@
+<?php
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'app.php';
+$user = campus_require_page_roles(['student', 'admin']);
+$isAdmin = $user['role'] === 'admin';
+$csrfToken = campus_csrf_token();
+if ($isAdmin) {
+    require_once __DIR__ . DIRECTORY_SEPARATOR . 'admin-shell.php';
+} else {
+    require_once __DIR__ . DIRECTORY_SEPARATOR . 'student-shell.php';
+}
+?>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153f30">
+  <title>ONLINE-LOST-AND-FOUND-MANAGEMENT-FOR-THE-STUDENTS-OF-CAVITE-STATE-UNIVERSITY-CAVITE-CITY-CAMPUS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard-body<?= $isAdmin ? ' admin-dashboard-body admin-item-report-body' : '' ?>">
+  <div class="dashboard">
+    <?php if ($isAdmin) { campus_admin_navigation('report'); } else { campus_student_sidebar('report', $csrfToken); } ?>
+    <main class="dashboard-main">
+      <?php if ($isAdmin) { campus_admin_topbar($user, $csrfToken); } else { campus_student_topbar(campus_public_user($user)); } ?>
+      <div class="dashboard-content">
+        <section class="report-page" aria-labelledby="report-heading">
+          <h1 id="report-heading">Report a lost or found item</h1>
+          <p class="profile-intro">Share enough detail to help identify the item. New reports appear in student browse right away; School Admin can hide reports when needed.</p>
+          <?php if ($isAdmin && filter_var($_GET['reported'] ?? null, FILTER_VALIDATE_INT)): ?>
+            <p class="profile-notice" role="status">Your report was submitted and is listed below for review.</p>
+          <?php endif; ?>
+          <div class="report-layout report-start-layout">
+            <section class="profile-card report-type-picker" id="report-type-picker" aria-label="Choose a report type">
+              <div class="report-type-options">
+                <button class="report-type-option" type="button" data-report-type="lost" aria-pressed="false">
+                  <span class="report-type-icon" aria-hidden="true">⌕</span>
+                  <span>I Lost an Item</span>
+                </button>
+                <button class="report-type-option" type="button" data-report-type="found" aria-pressed="false">
+                  <span class="report-type-icon" aria-hidden="true">☑</span>
+                  <span>I Found an Item</span>
+                </button>
+              </div>
+              <p class="report-type-prompt">Select an option above to open the report form</p>
+            </section>
+            <aside class="report-guidance">
+              <span class="guide-shield" aria-hidden="true">â™§</span>
+              <h2>Keep your report safe</h2>
+              <ul>
+                <li>Do not post passwords or full card/ID numbers.</li>
+                <li>Specific proof of ownership should be sent privately through a claim.</li>
+                <li>New reports appear in student browse right away. Do not include private information.</li>
+                <li>Bring your student ID when coordinating an item return.</li>
+              </ul>
+            </aside>
+          </div>
+          <form class="profile-card report-form<?= $isAdmin ? ' admin-item-report-form' : '' ?>" id="report-form" hidden>
+            <input id="item-type" name="itemType" type="hidden" value="">
+            <div class="report-form-selected-type">
+              <span class="report-form-selected-icon" id="report-form-selected-icon" aria-hidden="true"></span>
+              <strong id="report-form-selected-label"></strong>
+              <button class="report-change-type" id="report-change-type" type="button">Change</button>
+            </div>
+              <div class="field">
+                <label for="item-title">Item name</label>
+                <input id="item-title" name="title" type="text" maxlength="120" placeholder="e.g. Green water bottle" required>
+              </div>
+              <div class="report-form-grid">
+                <div class="field">
+                  <label for="item-category">Category</label>
+                  <select id="item-category" name="category" required>
+                    <option value="">Choose a category</option>
+                    <option>Electronics</option>
+                    <option>ID / Cards</option>
+                    <option>Books &amp; School Supplies</option>
+                    <option>Personal Items</option>
+                    <option>Clothing &amp; Accessories</option>
+                    <option>Keys</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="incident-date">Date lost or found</label>
+                  <input id="incident-date" name="incidentDate" type="date" required>
+                </div>
+              </div>
+              <div class="field">
+                <label for="incident-time">Approximate time lost or found <span class="field-optional">(optional)</span></label>
+                <input id="incident-time" name="incidentTime" type="time">
+              </div>
+              <div class="field">
+                <label for="item-location">Location on campus</label>
+                <input id="item-location" name="location" type="text" maxlength="160" placeholder="e.g. Library, second floor" required>
+              </div>
+              <div class="field">
+                <label for="item-description">Description</label>
+                <textarea id="item-description" name="description" rows="5" minlength="15" maxlength="2000" placeholder="Describe the item and any helpful identifying details. Do not include passwords or sensitive personal information." required></textarea>
+              </div>
+              <div class="field">
+                <label for="item-image">Photo <span class="field-optional">(optional, max 10 MB)</span></label>
+                <input id="item-image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+                <p class="field-hint">JPEG, PNG, or WebP. Avoid photos showing student IDs, phone numbers, or private information.</p>
+                <img id="image-preview" class="report-image-preview" alt="Preview of selected item photo" hidden>
+              </div>
+              <div class="profile-actions">
+                <button class="submit-button" id="submit-report" type="submit">Submit report</button>
+                <a class="profile-back-link" href="<?= $isAdmin ? 'admin-dashboard.php' : 'browse-items.php' ?>">Cancel</a>
+              </div>
+              <p class="profile-message" id="report-message" role="status" aria-live="polite"></p>
+            </form>
+          <aside class="report-guidance" hidden>
+              <span class="guide-shield" aria-hidden="true">♧</span>
+              <h2>Keep your report safe</h2>
+              <ul>
+                <li>Do not post passwords or full card/ID numbers.</li>
+                <li>Specific proof of ownership should be sent privately through a claim.</li>
+                <li>Found items are published only after School Admin review.</li>
+                <li>Bring your student ID when coordinating an item return.</li>
+              </ul>
+          </aside>
+          <?php if ($isAdmin): ?>
+            <section class="admin-panel admin-item-report-table" id="admin-item-report-table" aria-labelledby="admin-item-report-heading" hidden>
+              <div class="admin-panel-heading">
+                <div>
+                  <h2 id="admin-item-report-heading">Recent item reports</h2>
+                  <p>Reports submitted to Campus Finds, shown in a table for review.</p>
+                </div>
+                <span class="admin-count-pill" id="admin-item-report-count">Loading…</span>
+              </div>
+              <p class="admin-data-error" id="admin-item-report-error" role="status" hidden></p>
+              <div class="admin-table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr><th>Item report</th><th>Type</th><th>Location</th><th>Reported by</th><th>Lost/found date and time</th><th>Submitted</th><th>Status</th><th>Action</th></tr>
+                  </thead>
+                  <tbody id="admin-item-report-rows"></tbody>
+                </table>
+              </div>
+              <div class="admin-empty-state" id="admin-item-report-empty" hidden>
+                <span aria-hidden="true">▤</span><strong>No reports yet</strong><p>Submitted lost-and-found reports will appear here.</p>
+              </div>
+            </section>
+          <?php endif; ?>
+        </section>
+        <footer class="dashboard-footer">
+          <span>Campus Finds · A service for the CvSU Cavite City Campus community</span>
+          <span>Reports and images are stored in the campus database.</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+  <script>
+    const form = document.querySelector("#report-form");
+    const message = document.querySelector("#report-message");
+    const imageInput = document.querySelector("#item-image");
+    const imagePreview = document.querySelector("#image-preview");
+    const submitButton = document.querySelector("#submit-report");
+    const reportTypePicker = document.querySelector("#report-type-picker");
+    const reportForm = document.querySelector("#report-form");
+    const reportTypeInput = document.querySelector("#item-type");
+    const reportSelectedLabel = document.querySelector("#report-form-selected-label");
+    const reportSelectedIcon = document.querySelector("#report-form-selected-icon");
+    const adminReportTable = document.querySelector("#admin-item-report-table");
+    const csrfToken = document.querySelector("[data-logout]").dataset.csrf;
+    const isAdmin = <?= $isAdmin ? 'true' : 'false' ?>;
+    if (isAdmin && new URLSearchParams(window.location.search).has("reported") && adminReportTable) {
+      adminReportTable.hidden = false;
+    }
+    const localToday = new Date();
+    localToday.setMinutes(localToday.getMinutes() - localToday.getTimezoneOffset());
+    document.querySelector("#incident-date").max = localToday.toISOString().slice(0, 10);
+
+    function formatIncidentDateTime(date, time) {
+      const formattedDate = new Date(`${date}T12:00:00`).toLocaleDateString();
+      if (!time) return formattedDate;
+      const [hours, minutes] = String(time).split(":");
+      const parsedTime = new Date(2000, 0, 1, Number(hours), Number(minutes));
+      const formattedTime = Number.isNaN(parsedTime.getTime())
+        ? String(time).slice(0, 5)
+        : parsedTime.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+      return `${formattedDate} · ${formattedTime}`;
+    }
+
+    function chooseReportType(type) {
+      if (!["lost", "found"].includes(type)) return;
+      reportTypeInput.value = type;
+      reportSelectedLabel.textContent = type === "lost" ? "I Lost an Item" : "I Found an Item";
+      reportSelectedIcon.textContent = type === "lost" ? "⌕" : "☑";
+      document.querySelectorAll("[data-report-type]").forEach((option) => {
+        option.setAttribute("aria-pressed", String(option.dataset.reportType === type));
+      });
+      reportForm.hidden = false;
+      reportTypePicker.hidden = true;
+      if (adminReportTable) adminReportTable.hidden = false;
+      document.querySelector("#item-title").focus({ preventScroll: true });
+    }
+
+    document.querySelectorAll("[data-report-type]").forEach((option) => {
+      option.addEventListener("click", () => chooseReportType(option.dataset.reportType));
+    });
+    document.querySelector("#report-change-type").addEventListener("click", () => {
+      reportForm.hidden = true;
+      reportTypePicker.hidden = false;
+      if (adminReportTable) adminReportTable.hidden = true;
+      document.querySelector(`[data-report-type="${reportTypeInput.value}"]`)?.focus({ preventScroll: true });
+    });
+
+    async function loadAdminItemReports() {
+      if (!isAdmin) return;
+      const rows = document.querySelector("#admin-item-report-rows");
+      const count = document.querySelector("#admin-item-report-count");
+      const empty = document.querySelector("#admin-item-report-empty");
+      const errorMessage = document.querySelector("#admin-item-report-error");
+      try {
+        const response = await fetch("api.php?action=admin-items", { credentials: "same-origin" });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Unable to load item reports.");
+        const reports = [...result.items].sort((first, second) =>
+          new Date(second.created_at).getTime() - new Date(first.created_at).getTime()
+        );
+        rows.replaceChildren();
+        errorMessage.hidden = true;
+        count.textContent = `${reports.length} report${reports.length === 1 ? "" : "s"}`;
+        empty.hidden = reports.length > 0;
+        for (const report of reports) {
+          const row = document.createElement("tr");
+          const itemCell = document.createElement("td");
+          const title = document.createElement("strong");
+          title.textContent = report.title;
+          const category = document.createElement("small");
+          category.className = "table-secondary";
+          category.textContent = report.category;
+          itemCell.append(title, document.createElement("br"), category);
+          row.append(itemCell);
+          for (const value of [
+            report.item_type,
+            report.location,
+            `${report.reporter_first_name} ${report.reporter_last_name}`,
+            formatIncidentDateTime(report.incident_date, report.incident_time),
+            new Date(report.created_at).toLocaleString()
+          ]) {
+            const cell = document.createElement("td");
+            cell.textContent = value || "—";
+            row.append(cell);
+          }
+          const statusCell = document.createElement("td");
+          const status = document.createElement("span");
+          status.className = `status-pill ${report.status.replaceAll("_", "-")}`;
+          status.textContent = report.status.replaceAll("_", " ");
+          statusCell.append(status);
+          row.append(statusCell);
+          const actionCell = document.createElement("td");
+          if (report.status === "pending") {
+            actionCell.className = "admin-review-actions";
+            actionCell.append(
+              makeItemReviewButton("Publish", "review-approve", report.id, "published"),
+              makeItemReviewButton("Reject", "review-reject", report.id, "rejected")
+            );
+          } else if (report.status === "published") {
+            actionCell.append(makeItemReviewButton("Hide", "review-reject", report.id, "rejected"));
+          } else {
+            actionCell.textContent = "Hidden";
+          }
+          row.append(actionCell);
+          rows.append(row);
+        }
+      } catch (error) {
+        console.error("Unable to load admin item reports.", error);
+        errorMessage.textContent = error.message || "Unable to load item reports.";
+        errorMessage.hidden = false;
+        count.textContent = "Unavailable";
+      }
+    }
+
+    function makeItemReviewButton(label, className, itemId, status) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = className;
+      button.textContent = label;
+      button.addEventListener("click", async () => {
+        const errorMessage = document.querySelector("#admin-item-report-error");
+        button.disabled = true;
+        try {
+          const response = await fetch("api.php?action=admin-item-status", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+            body: JSON.stringify({ itemId, status })
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || "The report review could not be saved.");
+          errorMessage.hidden = true;
+          await loadAdminItemReports();
+        } catch (error) {
+          console.error("Unable to review an item report.", error);
+          errorMessage.textContent = error.message || "The report review could not be saved.";
+          errorMessage.hidden = false;
+          button.disabled = false;
+        }
+      });
+      return button;
+    }
+
+    function readImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.addEventListener("load", () => resolve(reader.result));
+        reader.addEventListener("error", () => reject(new Error("Could not read the selected image.")));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    imageInput.addEventListener("change", () => {
+      const file = imageInput.files[0];
+      imagePreview.hidden = true;
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        imageInput.setCustomValidity("Choose a JPEG, PNG, or WebP image no larger than 10 MB.");
+        imageInput.reportValidity();
+        imageInput.value = "";
+        return;
+      }
+      imageInput.setCustomValidity("");
+      imagePreview.src = URL.createObjectURL(file);
+      imagePreview.hidden = false;
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "";
+      message.classList.remove("error");
+      submitButton.disabled = true;
+      try {
+        const data = Object.fromEntries(new FormData(form).entries());
+        data.imageData = imageInput.files[0] ? await readImage(imageInput.files[0]) : "";
+        delete data.image;
+        const response = await fetch("api.php?action=report-item", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+          body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Unable to submit your report.");
+        window.location.href = isAdmin
+          ? `report-item.php?reported=${encodeURIComponent(result.itemId)}`
+          : `my-reports.php?submitted=${encodeURIComponent(result.itemId)}`;
+      } catch (error) {
+        console.error("Unable to submit item report.", error);
+        message.textContent = error.message || "Could not connect to the server.";
+        message.classList.add("error");
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+
+    loadAdminItemReports();
+
+    document.querySelector("[data-logout]").addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      try {
+        const response = await fetch("api.php?action=logout", { method: "POST", credentials: "same-origin", headers: { "X-CSRF-Token": button.dataset.csrf } });
+        if (!response.ok) throw new Error("Unable to end this session.");
+        window.location.href = "index.html";
+      } catch (error) {
+        console.error("Unable to log out of Campus Finds.", error);
+        window.alert("Could not log out. Check your connection and try again.");
+      }
+    });
+  </script>
+</body>
+</html>
