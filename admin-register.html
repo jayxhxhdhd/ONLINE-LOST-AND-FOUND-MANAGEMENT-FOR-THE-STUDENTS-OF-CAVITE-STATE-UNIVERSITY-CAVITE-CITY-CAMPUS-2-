@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153f30">
+  <title>School Admin Registration | Campus Finds</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    if (window.location.protocol === "file:") {
+      window.location.replace(`http://127.0.0.1:8000/admin-register.html${window.location.search}${window.location.hash}`);
+    }
+  </script>
+</head>
+<body>
+  <div class="page register-page admin-register-page">
+    <aside class="story" lang="tl" aria-labelledby="story-heading">
+      <div class="story-content">
+        <p class="eyebrow">School Admin access</p>
+        <h1 id="story-heading">Mas maayos na campus.<br>Mas ligtas na pagsasauli.</h1>
+        <p class="story-description">Ang School Admin ang tumutulong mag-review ng reports, mag-verify ng claims, at mag-ingat ng impormasyon ng komunidad ng CvSU.</p>
+
+        <div class="story-note">
+          <span class="note-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 3 5 6v5c0 4.7 2.9 8.1 7 10 4.1-1.9 7-5.3 7-10V6l-7-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span><strong>Authorized staff only.</strong><br>Ang Admin registration ay may private registration key para hindi basta-basta makagawa ng privileged account.</span>
+        </div>
+      </div>
+
+      <footer class="story-footer">Serbisyo para sa komunidad ng CvSU</footer>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <a class="text-link" href="index.html">Back to log in</a>
+      </header>
+
+      <section class="login-area register-area" aria-labelledby="admin-register-heading">
+        <div class="register-card">
+          <p class="eyebrow">School Admin registration</p>
+          <h2 id="admin-register-heading">Create your Admin account</h2>
+          <p class="login-intro">For authorized School Admins of CvSU Cavite City Campus.<br>Use your official CvSU email address.</p>
+
+          <form id="admin-register-form">
+            <div class="register-grid">
+              <div class="field">
+                <label for="first-name">First name</label>
+                <input id="first-name" name="firstName" type="text" autocomplete="given-name" maxlength="100" placeholder="Enter first name" required>
+              </div>
+
+              <div class="field">
+                <label for="last-name">Last name</label>
+                <input id="last-name" name="lastName" type="text" autocomplete="family-name" maxlength="100" placeholder="Enter last name" required>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="admin-email">Official CvSU email</label>
+              <input id="admin-email" name="email" type="email" autocomplete="email" placeholder="admin@cvsu.edu.ph" pattern=".+@cvsu\.edu\.ph" title="Use an official @cvsu.edu.ph email address." required>
+            </div>
+
+            <div class="field">
+              <label for="admin-password">Password</label>
+              <div class="input-wrap">
+                <input class="password-input" id="admin-password" name="password" type="password" autocomplete="new-password" placeholder="Create a 12-character password" minlength="12" maxlength="72" required>
+                <button class="visibility-toggle" type="button" data-password-target="admin-password" aria-label="Show password" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.6"/>
+                  </svg>
+                </button>
+              </div>
+              <p class="field-hint">Use 12 to 72 characters.</p>
+            </div>
+
+            <div class="field">
+              <label for="confirm-password">Confirm password</label>
+              <div class="input-wrap">
+                <input class="password-input" id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter your password" minlength="12" maxlength="72" required>
+                <button class="visibility-toggle" type="button" data-password-target="confirm-password" aria-label="Show password" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.6"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="registration-key">Admin registration key</label>
+              <input id="registration-key" name="registrationKey" type="password" autocomplete="off" placeholder="Enter the private key" required>
+              <p class="field-hint">Ask the server administrator for this key. It is not the same as your password.</p>
+            </div>
+
+            <label class="terms-consent" for="admin-confirmation">
+              <input id="admin-confirmation" name="adminConfirmation" type="checkbox" required>
+              <span>I confirm that I am an authorized School Admin and will keep the account credentials private.</span>
+            </label>
+
+            <button class="submit-button" type="submit" disabled>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Create Admin account
+            </button>
+            <p class="form-message" id="admin-register-message" role="status" aria-live="polite"></p>
+          </form>
+
+          <p class="signup-prompt">Need a student account? <a class="text-link" href="register.html">Student registration</a></p>
+          <p class="signup-prompt">Already have an account? <a class="text-link" href="index.html">Log in →</a></p>
+
+          <div class="register-note">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <span>Admin registration only works when the server owner has configured the private registration key.</span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="main-footer">
+        <span>Privacy policy · Campus guidelines</span>
+        <span class="terms"><a href="#help">Need help? Contact Student Affairs</a></span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const adminRegisterForm = document.querySelector("#admin-register-form");
+    const passwordInput = document.querySelector("#admin-password");
+    const confirmPasswordInput = document.querySelector("#confirm-password");
+    const adminRegisterMessage = document.querySelector("#admin-register-message");
+    const submitButton = adminRegisterForm.querySelector("button[type='submit']");
+    let csrfToken = "";
+
+    document.querySelectorAll("[data-password-target]").forEach((toggle) => {
+      toggle.addEventListener("click", () => {
+        const target = document.getElementById(toggle.dataset.passwordTarget);
+        const showingPassword = target.type === "password";
+        target.type = showingPassword ? "text" : "password";
+        toggle.setAttribute("aria-pressed", String(showingPassword));
+        toggle.setAttribute("aria-label", showingPassword ? "Hide password" : "Show password");
+      });
+    });
+
+    function validatePasswords() {
+      confirmPasswordInput.setCustomValidity(
+        confirmPasswordInput.value === passwordInput.value ? "" : "Passwords do not match."
+      );
+    }
+
+    passwordInput.addEventListener("input", validatePasswords);
+    confirmPasswordInput.addEventListener("input", validatePasswords);
+
+    fetch("api.php?action=current", { credentials: "same-origin" })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error("Unable to connect to the Campus Finds server.");
+        }
+        const session = await response.json();
+        csrfToken = session.csrfToken || "";
+        submitButton.disabled = !csrfToken;
+        if (session.user) {
+          window.location.replace(session.user.role === "admin" ? "admin-dashboard.php" : "student-overview.php");
+        }
+      })
+      .catch((error) => {
+        console.error(error);
+        adminRegisterMessage.textContent = "Could not connect to the server. Start the Campus Finds PHP server and reload this page.";
+        adminRegisterMessage.classList.add("error");
+      });
+
+    adminRegisterForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      validatePasswords();
+      if (!adminRegisterForm.checkValidity()) {
+        adminRegisterForm.reportValidity();
+        return;
+      }
+      if (!csrfToken) {
+        adminRegisterMessage.textContent = "The server is not ready. Refresh the page and try again.";
+        adminRegisterMessage.classList.add("error");
+        return;
+      }
+
+      adminRegisterMessage.textContent = "";
+      adminRegisterMessage.classList.remove("error", "success");
+      submitButton.disabled = true;
+      const formData = new FormData(adminRegisterForm);
+      const email = String(formData.get("email")).trim().toLowerCase();
+
+      try {
+        const response = await fetch("api.php?action=admin-register", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+          body: JSON.stringify({
+            firstName: String(formData.get("firstName")).trim(),
+            lastName: String(formData.get("lastName")).trim(),
+            email,
+            password: String(formData.get("password")),
+            registrationKey: String(formData.get("registrationKey"))
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          adminRegisterMessage.textContent = result.error || "Unable to create the Admin account.";
+          adminRegisterMessage.classList.add("error");
+          return;
+        }
+        window.location.href = `index.html?adminRegistered=1&email=${encodeURIComponent(email)}`;
+      } catch (error) {
+        console.error("Unable to create a Campus Finds Admin account.", error);
+        adminRegisterMessage.textContent = "Could not connect to the server. Check your connection and try again.";
+        adminRegisterMessage.classList.add("error");
+      } finally {
+        submitButton.disabled = !csrfToken;
+      }
+    });
+  </script>
+</body>
+</html>

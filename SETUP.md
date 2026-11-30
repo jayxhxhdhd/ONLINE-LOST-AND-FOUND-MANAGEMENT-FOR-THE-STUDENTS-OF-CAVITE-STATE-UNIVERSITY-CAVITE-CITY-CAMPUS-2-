@@ -120,6 +120,26 @@ try {
 
 Run this once for each authorized administrator. The script runs only in the command line, requires a `@cvsu.edu.ph` email and a 12-character minimum password, and will not overwrite an existing account. On a hosted server, run it through the provider's secure shell/CLI and configure the database environment variables first.
 
+### Admin registration page
+
+The project also includes `admin-register.html` for an authorized School Admin who needs to create an account from the browser. This page is protected by a private server-side registration key. It will not work until `CAMPUS_ADMIN_REGISTRATION_KEY` is configured before PHP starts.
+
+For a local PowerShell session, enter the private key at the hidden prompt and keep the PHP server running in that same terminal:
+
+```powershell
+$secureAdminKey = Read-Host 'Private Admin registration key' -AsSecureString
+$adminKeyPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureAdminKey)
+try {
+  $env:CAMPUS_ADMIN_REGISTRATION_KEY = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($adminKeyPointer)
+  & 'C:\xampp\php\php.exe' -d post_max_size=32M -d memory_limit=128M -S 127.0.0.1:8000
+} finally {
+  Remove-Item Env:CAMPUS_ADMIN_REGISTRATION_KEY -ErrorAction SilentlyContinue
+  [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($adminKeyPointer)
+}
+```
+
+Then open `http://127.0.0.1:8000/admin-register.html`. The form requires an official `@cvsu.edu.ph` email, a 12–72 character password, and the private registration key. The key is not saved in the database and must never be committed to source control. Use HTTPS and a private environment variable on a public deployment.
+
 Students can then create accounts at `register.html` using their CvSU email and log in at `index.html`. Successful logins are routed by the database role. Student pages and School Admin pages are protected by server-side role checks. An authorized School Admin can change account roles from **Registered accounts**; admins cannot change their own role or demote the last School Admin.
 
 ## Optional local demo accounts

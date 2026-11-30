@@ -496,6 +496,60 @@ try {
         campus_json(['error' => 'Invalid request data.'], 400);
     }
 
+    if ($action === 'admin-register') {
+        $configuredKey = getenv('CAMPUS_ADMIN_REGISTRATION_KEY');
+        $registrationKey = trim(campus_input_text($input, 'registrationKey'));
+        if (!is_string($configuredKey) || trim($configuredKey) === '') {
+            campus_json(['error' => 'Admin registration is disabled. Ask the server administrator to configure it first.'], 503);
+        }
+        if ($registrationKey === '' || !hash_equals($configuredKey, $registrationKey)) {
+            campus_json(['error' => 'The Admin registration key is incorrect.'], 403);
+        }
+
+        $firstName = trim(campus_input_text($input, 'firstName'));
+        $lastName = trim(campus_input_text($input, 'lastName'));
+        $email = strtolower(trim(campus_input_text($input, 'email')));
+        $password = campus_input_text($input, 'password');
+
+        if (
+            $firstName === '' || strlen($firstName) > 100
+            || $lastName === '' || strlen($lastName) > 100
+            || !filter_var($email, FILTER_VALIDATE_EMAIL)
+            || !str_ends_with($email, '@cvsu.edu.ph')
+            || strlen($password) < 12
+            || strlen($password) > 72
+        ) {
+            campus_json(['error' => 'Enter valid Admin details and a password between 12 and 72 characters.'], 422);
+        }
+
+        $database = campus_db();
+        $existingAccount = $database->prepare('SELECT 1 FROM users WHERE email = :email LIMIT 1');
+        $existingAccount->execute(['email' => $email]);
+        if ($existingAccount->fetchColumn()) {
+            campus_json(['error' => 'An account already exists with this campus email.'], 409);
+        }
+
+        $statement = $database->prepare(
+            "INSERT INTO users (first_name, last_name, program, email, password_hash, role)
+             VALUES (:first_name, :last_name, 'Cavite City Campus', :email, :password_hash, 'admin')"
+        );
+        try {
+            $statement->execute([
+                'first_name' => $firstName,
+                'last_name' => $lastName,
+                'email' => $email,
+                'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+            ]);
+        } catch (PDOException $error) {
+            if (campus_is_unique_violation($error)) {
+                campus_json(['error' => 'An account already exists with this campus email.'], 409);
+            }
+            throw $error;
+        }
+
+        campus_json(['message' => 'School Admin account created. You can now log in.'], 201);
+    }
+
     if ($action === 'forgot-password') {
         if (!campus_email_is_configured()) {
             campus_json(['error' => 'Password reset email is not configured. Contact the site administrator.'], 503);
