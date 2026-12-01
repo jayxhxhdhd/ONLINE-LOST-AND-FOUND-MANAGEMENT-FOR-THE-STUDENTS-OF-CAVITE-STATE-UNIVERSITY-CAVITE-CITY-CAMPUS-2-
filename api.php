@@ -1029,7 +1029,7 @@ try {
             $insertItemSql = "INSERT INTO items
                     (reporter_id, item_type, title, category, description, location, incident_date, incident_time, status)
                  VALUES
-                    (:reporter_id, :item_type, :title, :category, :description, :location, :incident_date, :incident_time, 'published')"
+                    (:reporter_id, :item_type, :title, :category, :description, :location, :incident_date, :incident_time, 'pending')"
                 . (campus_db_driver() === 'pgsql' ? ' RETURNING id' : '');
             $statement = $database->prepare($insertItemSql);
             $statement->execute([
@@ -1068,7 +1068,7 @@ try {
             $database->rollBack();
             throw $error;
         }
-        campus_json(['message' => 'Your report is now visible in Browse lost and found.', 'itemId' => $itemId], 201);
+        campus_json(['message' => 'Your report was submitted and is awaiting admin approval.', 'itemId' => $itemId], 201);
     }
 
     if ($action === 'claim-item') {
@@ -1173,7 +1173,7 @@ try {
             campus_json(['error' => 'Choose a valid report and review decision.'], 422);
         }
         $statement = campus_db()->prepare(
-            "UPDATE items SET status = :status, updated_at = CURRENT_TIMESTAMP
+"UPDATE items SET status = :status, updated_at = CURRENT_TIMESTAMP
              WHERE id = :id AND status IN ('pending', 'published')
                AND (:target_status <> 'published' OR status = 'pending')"
         );

@@ -24,11 +24,11 @@ if ($isAdmin) {
     <main class="dashboard-main">
       <?php if ($isAdmin) { campus_admin_topbar($user, $csrfToken); } else { campus_student_topbar(campus_public_user($user)); } ?>
       <div class="dashboard-content">
-        <section class="report-page" aria-labelledby="report-heading">
+        <p class="profile-intro">Share enough detail to help identify the item. New reports are reviewed by a School Admin before appearing to students.</p>
           <h1 id="report-heading">Report a lost or found item</h1>
-          <p class="profile-intro">Share enough detail to help identify the item. New reports appear in student browse right away; School Admin can hide reports when needed.</p>
-          <?php if ($isAdmin && filter_var($_GET['reported'] ?? null, FILTER_VALIDATE_INT)): ?>
-            <p class="profile-notice" role="status">Your report was submitted and is listed below for review.</p>
+          
+          <p class="profile-notice" role="status">Your report was submitted and is awaiting admin approval. It is listed below for review.</p>
+            
           <?php endif; ?>
           <div class="report-layout report-start-layout">
             <section class="profile-card report-type-picker" id="report-type-picker" aria-label="Choose a report type">
