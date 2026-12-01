@@ -25,3 +25,13 @@ update-hermes.sh
 
 # Monetization planning — private, never committed
 monetization/
+
+# Python virtual environments
+venv/
+.venv/
+**/venv/
+**/.venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
