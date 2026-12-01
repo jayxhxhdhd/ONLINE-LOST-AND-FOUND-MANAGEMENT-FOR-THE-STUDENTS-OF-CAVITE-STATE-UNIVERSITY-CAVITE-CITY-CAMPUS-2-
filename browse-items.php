@@ -128,9 +128,13 @@ if ($isAdmin) {
           <p><?= $isAdmin ? 'Try different filters to find a campus item.' : 'Try a different search to find a campus item.' ?></p>
           <?php if ($isAdmin): ?><a href="report-item.php">Report an item</a><?php endif; ?>
         </div>
-        <footer class="dashboard-footer">
+                <nav class="browse-pagination" id="browse-pagination" aria-label="Report pages" hidden>
+          <span class="browse-page-summary" id="browse-page-summary" aria-live="polite"></span>
+          <div class="browse-page-controls" id="browse-page-controls"></div>
+        </nav>
+<footer class="dashboard-footer">
           <span>Campus Finds · A service for the CvSU Cavite City Campus community</span>
-          <span>New reports appear here automatically. School Admin can hide reports when needed.</span>
+          <span>Approved reports appear here. School Admin may hide reports when needed.</span>
         </footer>
       </div>
     </main>
@@ -145,6 +149,9 @@ if ($isAdmin) {
     const params = new URLSearchParams(window.location.search);
     let adminBrowseItems = [];
     let activeCategory = "";
+        let filteredBrowseItems = [];
+    let currentBrowsePage = 1;
+    const browsePageSize = 9;
     if (queryInput) queryInput.value = params.get("q") || "";
     document.querySelector("#browse-type").value = params.get("type") || "";
     if (isAdminBrowse) document.querySelector("#admin-browse-type-filter").value = document.querySelector("#browse-type").value;
@@ -167,7 +174,7 @@ if ($isAdmin) {
         : parsed.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
     }
 
-    function renderItems(items) {
+        function renderItems(items, totalCount = items.length) {
       itemGrid.replaceChildren();
       itemGrid.classList.toggle("admin-list-view", isAdminBrowse && document.querySelector('[data-browse-view="list"]').classList.contains("active"));
       for (const item of items) {
@@ -266,11 +273,62 @@ if ($isAdmin) {
       emptyState.hidden = items.length > 0;
       if (isAdminBrowse) {
         const resultCount = document.querySelector("#browse-result-count");
-        resultCount.textContent = `${items.length} reviewed report${items.length === 1 ? "" : "s"}`;
+                resultCount.textContent = `${totalCount} reviewed report${totalCount === 1 ? "" : "s"}`;
       }
     }
 
-    function renderAdminCategoryFilters(items) {
+        function renderBrowsePage() {
+      const pagination = document.querySelector("#browse-pagination");
+      const pageSummary = document.querySelector("#browse-page-summary");
+      const pageControls = document.querySelector("#browse-page-controls");
+      const pageCount = Math.ceil(filteredBrowseItems.length / browsePageSize);
+      currentBrowsePage = Math.min(Math.max(currentBrowsePage, 1), Math.max(pageCount, 1));
+      const start = (currentBrowsePage - 1) * browsePageSize;
+      const pageItems = filteredBrowseItems.slice(start, start + browsePageSize);
+
+      renderItems(pageItems, filteredBrowseItems.length);
+      pagination.hidden = pageCount <= 1;
+      pageControls.replaceChildren();
+      if (pageCount <= 1) return;
+
+      const end = Math.min(start + browsePageSize, filteredBrowseItems.length);
+      pageSummary.textContent = `Showing ${start + 1}–${end} of ${filteredBrowseItems.length}`;
+      const addPageButton = (label, targetPage, isCurrent = false, ariaLabel = "") => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = isCurrent ? "browse-page-button active" : "browse-page-button";
+        button.textContent = label;
+        if (ariaLabel) button.setAttribute("aria-label", ariaLabel);
+        if (isCurrent) button.setAttribute("aria-current", "page");
+        button.disabled = targetPage === currentBrowsePage;
+        button.addEventListener("click", () => {
+          currentBrowsePage = targetPage;
+          renderBrowsePage();
+          document.querySelector(".dashboard-heading")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        pageControls.append(button);
+      };
+
+      addPageButton("‹", Math.max(currentBrowsePage - 1, 1), false, "Previous page");
+      const visiblePages = new Set([1, pageCount]);
+      for (let page = Math.max(1, currentBrowsePage - 2); page <= Math.min(pageCount, currentBrowsePage + 2); page += 1) {
+        visiblePages.add(page);
+      }
+      let previousPage = 0;
+      for (const page of [...visiblePages].sort((a, b) => a - b)) {
+        if (previousPage && page - previousPage > 1) {
+          const ellipsis = document.createElement("span");
+          ellipsis.className = "browse-page-ellipsis";
+          ellipsis.textContent = "…";
+          pageControls.append(ellipsis);
+        }
+        addPageButton(String(page), page, page === currentBrowsePage, `Page ${page}`);
+        previousPage = page;
+      }
+      addPageButton("›", Math.min(currentBrowsePage + 1, pageCount), false, "Next page");
+    }
+
+ function renderAdminCategoryFilters(items) {
       const categoryFilter = document.querySelector("#admin-browse-category-filter");
       const categories = [...new Set(items.map((item) => item.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
       if (activeCategory && !categories.includes(activeCategory)) activeCategory = "";
@@ -313,7 +371,9 @@ if ($isAdmin) {
         const secondDate = new Date(second.created_at).getTime();
         return sortOrder === "oldest" ? firstDate - secondDate : secondDate - firstDate;
       });
-      renderItems(filtered);
+            filteredBrowseItems = filtered;
+      currentBrowsePage = 1;
+      renderBrowsePage();
       message.textContent = "";
     }
 
@@ -335,6 +395,7 @@ if ($isAdmin) {
     }
 
     async function loadItems(event) {
+            currentBrowsePage = 1;
       if (event) event.preventDefault();
       const search = new URLSearchParams({
         q: queryInput ? queryInput.value.trim() : "",
@@ -353,7 +414,8 @@ if ($isAdmin) {
           renderAdminCategoryFilters(adminBrowseItems);
           applyAdminBrowseFilters();
         } else {
-          renderItems(result.items);
+                filteredBrowseItems = result.items;
+      renderBrowsePage();
           message.textContent = `${result.items.length} report${result.items.length === 1 ? "" : "s"}`;
         }
       } catch (error) {
@@ -389,9 +451,9 @@ if ($isAdmin) {
         });
       }
       document.querySelector("#browse-export").addEventListener("click", () => {
-        const rows = [...itemGrid.querySelectorAll(".admin-browse-card")].map((card) => {
-          const item = adminBrowseItems.find((candidate) => `item-details.php?id=${encodeURIComponent(candidate.id)}` === card.querySelector(".item-card-image").getAttribute("href"));
-          if (!item) return null;
+                const rows = filteredBrowseItems.map((item) => {
+          
+          
           return [
             item.id,
             item.title,
