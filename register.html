@@ -4,27 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#153f30">
-  <title>Create an account | Campus Finds</title>
+  <title>ONLINE-LOST-AND-FOUND-MANAGEMENT-FOR-THE-STUDENTS-OF-CAVITE-STATE-UNIVERSITY-CAVITE-CITY-CAMPUS</title>
   <link rel="stylesheet" href="style.css">
+  <script>
+    if (window.location.protocol === "file:") {
+      window.location.replace(`http://127.0.0.1:8000/register.html${window.location.search}${window.location.hash}`);
+    }
+  </script>
 </head>
 <body>
-  <div class="page">
-    <aside class="story" aria-labelledby="story-heading">
-      <a class="brand" href="index.html" aria-label="Campus Finds home">
-        <span class="brand-seal" aria-hidden="true">CvSU</span>
-        <span class="brand-copy">
-          <span class="brand-name">CvSU</span>
-          <span class="brand-caption">Campus Finds</span>
-        </span>
-      </a>
-
+  <div class="page register-page">
+    <aside class="story" lang="tl" aria-labelledby="story-heading">
       <div class="story-content">
-        <p class="eyebrow">Student lost &amp; found</p>
-        <h1 id="story-heading">A little help.<br>A stronger community.</h1>
-        <p class="story-description">Find your belongings, report an item, and help make our campus a community that looks out for each other.</p>
+        <p class="eyebrow">Mga nawawala at natagpuang gamit ng mag-aaral</p>
+        <h1 id="story-heading">Kaunting tulong.<br>Mas matatag na komunidad.</h1>
+        <p class="story-description">Hanapin ang iyong mga gamit, mag-ulat ng nawawala o natagpuang bagay, at tulungang maging mapagmalasakit sa isa't isa ang ating komunidad sa kampus.</p>
 
         <svg class="illustration" viewBox="0 0 360 245" role="img" aria-labelledby="illustration-title">
-          <title id="illustration-title">A canvas tote bag and a found student ID card</title>
+          <title id="illustration-title">Isang telang bag at ID ng mag-aaral na natagpuan</title>
           <ellipse cx="185" cy="218" rx="116" ry="13" fill="#092a20" opacity=".35"/>
           <path d="M113 69c4-29 22-46 48-46s43 17 48 46" fill="none" stroke="#e4d5b4" stroke-width="13" stroke-linecap="round"/>
           <path d="M98 67c4-8 12-12 22-12h78c11 0 19 5 22 14l20 132c2 13-7 23-20 23H98c-13 0-22-10-20-23L98 67Z" fill="#eee4cf"/>
@@ -48,22 +45,21 @@
               <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </span>
-          <span><strong>Safe returns, every time.</strong><br>Your information stays private. Campus staff verify claims before collection.</span>
+          <span><strong>Ligtas na pagsasauli, sa bawat pagkakataon.</strong><br>Pribado ang iyong impormasyon. Sinusuri ng mga kawani ng paaralan ang mga claim bago isauli ang mga gamit.</span>
         </div>
       </div>
 
-      <footer class="story-footer">A service for the CvSU campus community</footer>
+      <footer class="story-footer">Serbisyo para sa komunidad ng CvSU</footer>
     </aside>
 
     <main class="main">
       <header class="topbar">
-        <span class="topbar-campus"><span class="mini-seal" aria-hidden="true">Cv</span> Cavite City Campus</span>
-        <a href="index.html">Student portal</a>
+        <a class="text-link" href="index.html">Back to log in</a>
       </header>
 
       <section class="login-area register-area" aria-labelledby="register-heading">
         <div class="register-card">
-          <p class="eyebrow">Join your campus community</p>
+          <p class="eyebrow"></p>
           <h2 id="register-heading">Create your student account</h2>
           <p class="login-intro">For students of CvSU Cavite City Campus.<br>Get started with your student details and campus email.</p>
 
@@ -81,12 +77,19 @@
 
               <div class="field">
                 <label for="student-number">Student number</label>
-                <input id="student-number" name="studentNumber" type="text" autocomplete="off" placeholder="e.g. 2026-00123" required>
+                <input id="student-number" name="studentNumber" type="text" inputmode="numeric" pattern="[0-9]+" title="Enter your student number using digits only, without hyphens or spaces." autocomplete="off" placeholder="e.g. 202612345" required>
               </div>
 
               <div class="field">
                 <label for="program">Program / course</label>
-                <input id="program" name="program" type="text" autocomplete="organization-title" placeholder="e.g. BS Information Technology" required>
+                <select id="program" name="program" required>
+                  <option value="" selected disabled>Choose your program / course</option>
+                  <option value="BS Computer Science">BS Computer Science</option>
+                  <option value="BS Information Technology">BS Information Technology</option>
+                  <option value="BS Education">BS Education</option>
+                  <option value="BS Hospitality Management">BS Hospitality Management</option>
+                  <option value="BS Business Administrative">BS Business Administrative</option>
+                </select>
               </div>
             </div>
 
@@ -112,7 +115,7 @@
             <div class="field">
               <label for="confirm-password">Confirm password</label>
               <div class="input-wrap">
-                <input class="password-input" id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter your password" minlength="8" maxlength="8" required>
+                <input class="password-input" id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter your password" minlength="8" maxlength="16" required>
                 <button class="visibility-toggle" type="button" data-password-target="confirm-password" aria-label="Show password" aria-pressed="false">
                   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
@@ -136,6 +139,18 @@
             <p class="form-message" id="register-message" role="status" aria-live="polite"></p>
           </form>
 
+          <form id="verify-form" hidden>
+            <p class="login-intro" id="verification-intro">Enter the 6-digit code sent to your CvSU email to finish creating your account.</p>
+            <div class="field">
+              <label for="verification-code">Email verification code</label>
+              <input id="verification-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+            </div>
+            <button class="submit-button" type="submit" disabled>Verify email and create account</button>
+            <p class="form-message" id="verification-message" role="status" aria-live="polite"></p>
+            <p class="signup-prompt"><button class="text-link" id="resend-code" type="button" disabled>Send a new code</button></p>
+            <p class="signup-prompt"><button class="text-link" id="edit-registration" type="button">Back to registration details</button></p>
+          </form>
+
           <p class="signup-prompt">Already have an account? <a class="text-link" href="index.html">Log in →</a></p>
 
           <div class="register-note">
@@ -156,12 +171,16 @@
   </div>
 
   <script>
-    const accountsStorageKey = "campus-finds-accounts";
-    const profileStorageKey = "campus-finds-student-profile";
     const registerForm = document.querySelector("#register-form");
+    const verifyForm = document.querySelector("#verify-form");
     const passwordInput = document.querySelector("#register-password");
     const confirmPasswordInput = document.querySelector("#confirm-password");
     const registerMessage = document.querySelector("#register-message");
+    const verificationMessage = document.querySelector("#verification-message");
+    const verificationCodeInput = document.querySelector("#verification-code");
+    const verifyButton = verifyForm.querySelector("button[type='submit']");
+    const resendButton = document.querySelector("#resend-code");
+    let pendingEmail = "";
 
     document.querySelectorAll("[data-password-target]").forEach((toggle) => {
       toggle.addEventListener("click", () => {
@@ -183,24 +202,25 @@
       confirmPasswordInput.dispatchEvent(new Event("input"));
     });
 
-    function readAccounts() {
-      const savedAccounts = localStorage.getItem(accountsStorageKey);
-      if (!savedAccounts) {
-        return [];
-      }
-
-      const accounts = JSON.parse(savedAccounts);
-      if (!Array.isArray(accounts)) {
-        throw new Error("Saved account data has an unexpected format.");
-      }
-      return accounts;
-    }
-
-    async function hashPassword(password, salt) {
-      const encoded = new TextEncoder().encode(`${salt}:${password}`);
-      const digest = await crypto.subtle.digest("SHA-256", encoded);
-      return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-    }
+    let csrfToken = "";
+    fetch("api.php?action=current", { credentials: "same-origin" })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error("Unable to connect to the Campus Finds server.");
+        }
+        const session = await response.json();
+        csrfToken = session.csrfToken;
+        verifyButton.disabled = !csrfToken;
+        resendButton.disabled = !csrfToken;
+        if (session.user) {
+          window.location.replace(session.user.role === "admin" ? "admin-dashboard.php" : "student-overview.php");
+        }
+      })
+      .catch((error) => {
+        console.error(error);
+        registerMessage.textContent = "Could not connect to the server. Start the Campus Finds PHP server and reload this page.";
+        registerMessage.classList.add("error");
+      });
 
     registerForm.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -212,41 +232,104 @@
         confirmPasswordInput.reportValidity();
         return;
       }
+      if (!csrfToken) {
+        registerMessage.textContent = "The server is not ready. Refresh the page and try again.";
+        registerMessage.classList.add("error");
+        return;
+      }
+
+      const formData = new FormData(registerForm);
+      const profile = {
+        firstName: String(formData.get("firstName")).trim(),
+        lastName: String(formData.get("lastName")).trim(),
+        studentNumber: String(formData.get("studentNumber")).trim(),
+        program: String(formData.get("program")).trim(),
+        email: String(formData.get("email")).trim().toLowerCase()
+      };
 
       try {
-        const formData = new FormData(registerForm);
-        const profile = {
-          firstName: String(formData.get("firstName")).trim(),
-          lastName: String(formData.get("lastName")).trim(),
-          studentNumber: String(formData.get("studentNumber")).trim(),
-          program: String(formData.get("program")).trim(),
-          email: String(formData.get("email")).trim().toLowerCase()
-        };
-        const accounts = readAccounts();
-
-        if (accounts.some((account) => account.email === profile.email)) {
-          registerMessage.textContent = "An account with this email already exists. Please log in instead.";
+        const response = await fetch("api.php?action=register", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+          body: JSON.stringify({ ...profile, password: passwordInput.value })
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          registerMessage.textContent = result.error || "Unable to create your account.";
           registerMessage.classList.add("error");
           return;
         }
-        if (accounts.some((account) => account.studentNumber === profile.studentNumber)) {
-          registerMessage.textContent = "An account with this student number already exists.";
-          registerMessage.classList.add("error");
-          return;
-        }
-
-        const saltBytes = crypto.getRandomValues(new Uint8Array(16));
-        const salt = Array.from(saltBytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-        const passwordHash = await hashPassword(passwordInput.value, salt);
-        accounts.push({ ...profile, salt, passwordHash });
-        localStorage.setItem(accountsStorageKey, JSON.stringify(accounts));
-        localStorage.setItem(profileStorageKey, JSON.stringify(profile));
-        window.location.href = "index.html?registered=1";
+        pendingEmail = profile.email;
+        registerForm.hidden = true;
+        verifyForm.hidden = false;
+        verificationMessage.textContent = result.message;
+        verificationMessage.classList.add("success");
+        verificationCodeInput.focus();
       } catch (error) {
-        console.error("Unable to register the student account.", error);
-        registerMessage.textContent = "Could not create your account in this browser. Check browser storage settings and try again.";
+        console.error("Unable to register with Campus Finds.", error);
+        registerMessage.textContent = "Could not connect to the server. Check your connection and try again.";
         registerMessage.classList.add("error");
       }
+    });
+
+    verifyForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      verificationMessage.textContent = "";
+      verificationMessage.classList.remove("success");
+      verifyButton.disabled = true;
+      try {
+        const response = await fetch("api.php?action=verify-registration", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+          body: JSON.stringify({ email: pendingEmail, code: verificationCodeInput.value.trim() })
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          verificationMessage.textContent = result.error || "Unable to verify your email.";
+          return;
+        }
+        window.location.href = `index.html?registered=1&email=${encodeURIComponent(pendingEmail)}`;
+      } catch (error) {
+        console.error("Unable to verify the registration email.", error);
+        verificationMessage.textContent = "Could not connect to the server. Check your connection and try again.";
+      } finally {
+        verifyButton.disabled = !csrfToken;
+      }
+    });
+
+    resendButton.addEventListener("click", async () => {
+      verificationMessage.textContent = "";
+      verificationMessage.classList.remove("success");
+      resendButton.disabled = true;
+      try {
+        const response = await fetch("api.php?action=resend-registration-code", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+          body: JSON.stringify({ email: pendingEmail })
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          verificationMessage.textContent = result.error || "Unable to send a new verification code.";
+          return;
+        }
+        verificationMessage.textContent = result.message;
+        verificationMessage.classList.add("success");
+      } catch (error) {
+        console.error("Unable to resend the registration verification code.", error);
+        verificationMessage.textContent = "Could not connect to the server. Check your connection and try again.";
+      } finally {
+        resendButton.disabled = !csrfToken;
+      }
+    });
+
+    document.querySelector("#edit-registration").addEventListener("click", () => {
+      verifyForm.hidden = true;
+      registerForm.hidden = false;
+      verificationMessage.textContent = "";
+      verificationMessage.classList.remove("success");
     });
   </script>
 </body>
