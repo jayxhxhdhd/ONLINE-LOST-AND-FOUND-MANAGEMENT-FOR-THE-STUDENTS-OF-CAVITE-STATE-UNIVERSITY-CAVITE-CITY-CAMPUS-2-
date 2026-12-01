@@ -101,7 +101,7 @@ if ($isAdmin) {
               </select>
               <label class="sr-only" for="admin-browse-category-filter">Filter reports by category</label>
               <select class="admin-browse-dropdown admin-browse-category-dropdown" id="admin-browse-category-filter">
-                <option value="">All categories</option>
+                <option value="">Select category</option>
               </select>
               <div class="admin-browse-actions">
                 <div class="admin-view-toggle" role="group" aria-label="Choose report layout">
@@ -332,7 +332,7 @@ if ($isAdmin) {
       const categoryFilter = document.querySelector("#admin-browse-category-filter");
       const categories = [...new Set(items.map((item) => item.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
       if (activeCategory && !categories.includes(activeCategory)) activeCategory = "";
-      categoryFilter.replaceChildren(new Option("All categories", ""));
+      categoryFilter.replaceChildren(new Option("Select category", ""));
       for (const category of categories) {
         categoryFilter.append(new Option(category === "ID / Cards" ? "IDs & Wallets" : category, category));
       }
