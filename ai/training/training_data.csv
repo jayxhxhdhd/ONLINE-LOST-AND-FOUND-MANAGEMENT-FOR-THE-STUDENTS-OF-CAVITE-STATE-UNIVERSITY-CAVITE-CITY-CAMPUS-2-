@@ -1,0 +1,7 @@
+lost_id,found_id,title_similarity,description_similarity,location_similarity,category_match,date_difference_days,image_similarity,brand_match,color_match,size_match,is_match
+1,2,1,0,1,1,1,0.63239156566533,,,,1
+3,4,1,1,1,0,2,0.71390994327531,,1,,1
+5,7,1,0.5,1,1,0,0.2896522659437,1,0,0,0
+8,9,1,0.6,0.5,1,1,0.43544606694021,,0,,0
+11,10,1,0.5,1,1,0,0.59311548547989,,0,,0
+13,12,1,0.6,1,1,2,0.2482871137606,,0,,0

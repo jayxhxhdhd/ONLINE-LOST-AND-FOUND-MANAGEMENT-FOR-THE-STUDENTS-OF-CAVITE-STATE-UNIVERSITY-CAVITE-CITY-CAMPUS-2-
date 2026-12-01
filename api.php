@@ -428,8 +428,8 @@ try {
         campus_json([
             'matches' => campus_ml_rank_item_matches($items),
             'model' => [
-                'name' => 'Local TF-IDF lost/found matcher',
-                'version' => '1.0',
+                'name' => 'Hybrid Text and Visual AI Matcher',
+                'version' => '2.0',
                 'note' => 'Suggestions are not proof of ownership. School Admin must verify each match.',
             ],
         ]);
@@ -1191,6 +1191,29 @@ try {
             'details' => 'Admin changed report status to ' . $status . '.',
         ]);
         campus_json(['message' => $status === 'published' ? 'Report published.' : 'Report hidden from student browse.']);
+    }
+
+if ($action === 'admin-delete-item') {
+    campus_require_api_role('admin');
+
+    $itemId = filter_var($input['itemId'] ?? null, FILTER_VALIDATE_INT);
+
+    if (!$itemId || $itemId < 1) {
+        campus_json(['error' => 'Choose a valid item to delete.'], 422);
+    }
+
+    $database = campus_db();
+    $statement = $database->prepare(
+        'DELETE FROM items WHERE id = :id'
+    );
+
+    $statement->execute(['id' => $itemId]);
+
+    if ($statement->rowCount() !== 1) {
+        campus_json(['error' => 'Item not found or already deleted.'], 404);
+    }
+
+    campus_json(['message' => 'Item listing and its related records were deleted successfully.']);
     }
 
     if (in_array($action, ['admin-claim-status', 'admin-claim-processing', 'admin-claim-decision'], true)) {

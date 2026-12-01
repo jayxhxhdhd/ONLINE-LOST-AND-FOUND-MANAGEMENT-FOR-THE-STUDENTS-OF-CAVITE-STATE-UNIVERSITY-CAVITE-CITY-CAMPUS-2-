@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/ai-bridge/random_forest_features.php';
 
 function campus_db_driver(): string
 {
@@ -669,36 +670,82 @@ function campus_ml_days_apart(string $leftDate, string $rightDate): ?int
     return (int) $left->diff($right)->days;
 }
 
-function campus_ml_pair_score(array $lost, array $found, array $vectors, array $idf): array
-{
+
+function campus_ml_pair_score(
+    array $lost,
+    array $found,
+    array $vectors,
+    array $idf,
+    array $imageEmbeddings = []
+): array {
     $lostId = (int) $lost['id'];
     $foundId = (int) $found['id'];
+
     $titleOverlap = campus_ml_token_overlap(
         campus_ml_field_token_set($lost, 'title'),
         campus_ml_field_token_set($found, 'title')
     );
+
     $descriptionOverlap = campus_ml_token_overlap(
         campus_ml_field_token_set($lost, 'description'),
         campus_ml_field_token_set($found, 'description')
     );
+
     $locationOverlap = campus_ml_token_overlap(
         campus_ml_field_token_set($lost, 'location'),
         campus_ml_field_token_set($found, 'location')
     );
-    $sameCategory = strcasecmp((string) $lost['category'], (string) $found['category']) === 0;
-    $daysApart = campus_ml_days_apart((string) $lost['incident_date'], (string) $found['incident_date']);
-    $cosine = campus_ml_cosine_similarity($vectors[$lostId] ?? [], $vectors[$foundId] ?? [], $idf);
 
-    $score = $cosine * 45;
-    $score += min(25, $titleOverlap * 25);
-    $score += min(12, $descriptionOverlap * 12);
-    $score += min(13, $locationOverlap * 13);
-    $score += $sameCategory ? 14 : 0;
+    $sameCategory = strcasecmp(
+        (string) $lost['category'],
+        (string) $found['category']
+    ) === 0;
+
+    $daysApart = campus_ml_days_apart(
+        (string) $lost['incident_date'],
+        (string) $found['incident_date']
+    );
+
+    $cosine = campus_ml_cosine_similarity(
+        $vectors[$lostId] ?? [],
+        $vectors[$foundId] ?? [],
+        $idf
+    );
+
+    $textScore = $cosine * 45;
+    $textScore += min(25, $titleOverlap * 25);
+    $textScore += min(12, $descriptionOverlap * 12);
+    $textScore += min(13, $locationOverlap * 13);
+    $textScore += $sameCategory ? 14 : 0;
+
     if ($daysApart !== null) {
-        $score += $daysApart <= 2 ? 10 : ($daysApart <= 7 ? 7 : ($daysApart <= 30 ? 3 : 0));
+        $textScore += $daysApart <= 2 ? 10 : ($daysApart <= 7 ? 7 : ($daysApart <= 30 ? 3 : 0));
+    }
+
+    $hasBothImages = isset($imageEmbeddings[$lostId], $imageEmbeddings[$foundId]);
+    $visualSimilarity = null;
+    $score = $textScore;
+
+    if ($hasBothImages) {
+        $lostImage = $imageEmbeddings[$lostId];
+        $foundImage = $imageEmbeddings[$foundId];
+
+        if (count($lostImage) === count($foundImage) && count($lostImage) > 0) {
+            $dotProduct = 0.0;
+
+            foreach ($lostImage as $index => $value) {
+                $dotProduct += (float) $value * (float) $foundImage[$index];
+            }
+
+            $visualSimilarity = max(0.0, min(1.0, $dotProduct));
+
+            $textScore = max(0.0, min(100.0, $textScore));
+            $score = ($textScore * 0.80) + ($visualSimilarity * 100 * 0.20);
+        }
     }
 
     $reasons = [];
+
     if ($sameCategory) {
         $reasons[] = 'same category';
     }
@@ -714,13 +761,20 @@ function campus_ml_pair_score(array $lost, array $found, array $vectors, array $
     if ($daysApart !== null && $daysApart <= 7) {
         $reasons[] = 'reported within ' . $daysApart . ' day' . ($daysApart === 1 ? '' : 's');
     }
+    if ($visualSimilarity !== null) {
+        $reasons[] = 'visual image comparison available';
+    }
     if ($reasons === []) {
         $reasons[] = 'similar overall wording';
     }
 
     $roundedScore = (int) min(100, max(0, round($score)));
+
     return [
         'score' => $roundedScore,
+        'visual_similarity' => $visualSimilarity !== null
+            ? round($visualSimilarity * 100, 1)
+            : null,
         'confidence' => $roundedScore >= 75 ? 'high' : ($roundedScore >= 50 ? 'medium' : 'low'),
         'reasons' => $reasons,
         'lost' => [
@@ -744,6 +798,120 @@ function campus_ml_pair_score(array $lost, array $found, array $vectors, array $
  * Rank lost/found pairs with a local TF-IDF model. This is an unsupervised
  * text-matching model, so it needs no training dataset or external AI service.
  */
+
+function campus_ml_image_embeddings(array $items): array
+{
+    $itemIds = array_values(array_unique(array_filter(
+        array_map(static fn (array $item): int => (int) ($item['id'] ?? 0), $items),
+        static fn (int $id): bool => $id > 0
+    )));
+
+    if ($itemIds === []) {
+        return [];
+    }
+
+    $placeholders = implode(',', array_fill(0, count($itemIds), '?'));
+    $statement = campus_db()->prepare(
+        "SELECT item_id, image_data FROM item_images
+         WHERE item_id IN ($placeholders)"
+    );
+    $statement->execute($itemIds);
+
+    $temporaryFiles = [];
+    $manifestPath = null;
+
+    try {
+        $imagePaths = [];
+
+        while ($image = $statement->fetch(PDO::FETCH_ASSOC)) {
+            $itemId = (int) $image['item_id'];
+            $temporaryPath = tempnam(sys_get_temp_dir(), 'campus_ml_');
+
+            if ($temporaryPath === false) {
+                throw new RuntimeException('Could not create a temporary image file.');
+            }
+
+            $temporaryFiles[] = $temporaryPath;
+
+            if (file_put_contents($temporaryPath, $image['image_data']) === false) {
+                throw new RuntimeException('Could not save a temporary image file.');
+            }
+
+            $imagePaths[(string) $itemId] = $temporaryPath;
+        }
+
+        if ($imagePaths === []) {
+            return [];
+        }
+
+        $manifestPath = tempnam(sys_get_temp_dir(), 'campus_ml_manifest_');
+
+        if ($manifestPath === false) {
+            throw new RuntimeException('Could not create the AI image manifest.');
+        }
+
+        file_put_contents(
+            $manifestPath,
+            json_encode($imagePaths, JSON_THROW_ON_ERROR)
+        );
+
+        $pythonPath = __DIR__ . DIRECTORY_SEPARATOR . '.venv'
+            . DIRECTORY_SEPARATOR . 'Scripts'
+            . DIRECTORY_SEPARATOR . 'python.exe';
+
+        $scriptPath = __DIR__ . DIRECTORY_SEPARATOR . 'ai'
+            . DIRECTORY_SEPARATOR . 'image_matcher.py';
+
+        $process = proc_open(
+            [$pythonPath, $scriptPath, '--manifest', $manifestPath],
+            [
+                0 => ['pipe', 'r'],
+                1 => ['pipe', 'w'],
+                2 => ['pipe', 'w'],
+            ],
+            $pipes
+        );
+
+        if (!is_resource($process)) {
+            throw new RuntimeException('Could not start the Python AI process.');
+        }
+
+        fclose($pipes[0]);
+        $output = stream_get_contents($pipes[1]);
+        $errorOutput = stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+
+        $exitCode = proc_close($process);
+        $result = json_decode($output, true);
+
+        if ($exitCode !== 0 || !is_array($result) || isset($result['error'])) {
+            throw new RuntimeException(
+                'AI image processing failed: ' .
+                ($result['error'] ?? $errorOutput ?? 'Unknown error.')
+            );
+        }
+
+        $embeddings = [];
+
+        foreach ($result['embeddings'] ?? [] as $itemId => $embedding) {
+            $embeddings[(int) $itemId] = $embedding;
+        }
+
+        return $embeddings;
+    } finally {
+        foreach ($temporaryFiles as $temporaryFile) {
+            if (is_file($temporaryFile)) {
+                unlink($temporaryFile);
+            }
+        }
+
+        if ($manifestPath !== null && is_file($manifestPath)) {
+            unlink($manifestPath);
+        }
+    }
+}
+
 function campus_ml_rank_item_matches(array $items, int $limit = 20): array
 {
     $documentCounts = [];
@@ -768,10 +936,13 @@ function campus_ml_rank_item_matches(array $items, int $limit = 20): array
 
     $lostItems = array_values(array_filter($items, static fn (array $item): bool => ($item['item_type'] ?? '') === 'lost'));
     $foundItems = array_values(array_filter($items, static fn (array $item): bool => ($item['item_type'] ?? '') === 'found'));
+
+    $imageEmbeddings = campus_ml_image_embeddings($items);
+
     $matches = [];
     foreach ($lostItems as $lost) {
         foreach ($foundItems as $found) {
-            $match = campus_ml_pair_score($lost, $found, $documentCounts, $idf);
+           $match = campus_ml_pair_score($lost, $found, $documentCounts, $idf, $imageEmbeddings);
             if ($match['score'] < 25) {
                 continue;
             }
