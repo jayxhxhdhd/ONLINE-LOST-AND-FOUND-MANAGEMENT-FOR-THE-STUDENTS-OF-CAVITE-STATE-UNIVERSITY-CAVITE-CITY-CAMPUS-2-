@@ -10,15 +10,7 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . 'app.php';
 
 $accounts = [
     [
-        'first_name' => 'Demo',
-        'last_name' => 'Student',
-        'student_number' => 'DEMO-0001',
-        'program' => 'BS Information Technology',
-        'email' => 'demo.student@cvsu.edu.ph',
-        'role' => 'student',
-    ],
-    [
-        'first_name' => 'Demo',
+        'first_name' => 'Campus',
         'last_name' => 'Admin',
         'student_number' => null,
         'program' => 'Cavite City Campus',
@@ -59,6 +51,5 @@ try {
 }
 
 fwrite(STDOUT, "Demo accounts created. Save these generated passwords; they are shown only once.\n");
-fwrite(STDOUT, "Student: {$accounts[0]['email']} / {$passwords[$accounts[0]['email']]}\n");
-fwrite(STDOUT, "School Admin: {$accounts[1]['email']} / {$passwords[$accounts[1]['email']]}\n");
+fwrite(STDOUT, "School Admin: {$accounts[0]['email']} / {$passwords[$accounts[0]['email']]}\n");
 fwrite(STDOUT, "Local development only. Delete these accounts before any public deployment.\n");

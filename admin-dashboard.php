@@ -64,8 +64,16 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . 'admin-shell.php';
           <p class="admin-count-pill" id="item-review-count" aria-live="polite">Loading…</p>
           <div class="admin-table-wrap">
             <table class="admin-table">
-              <thead><tr><th>Item report</th><th>Type</th><th>Reported by</th><th>Status</th></tr></thead>
-              <tbody id="item-review-rows"></tbody>
+            <thead>
+              <tr>
+                <th>Item report</th>
+                <th>Type</th>
+                <th>Reported by</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>              
+            <tbody id="item-review-rows"></tbody>
             </table>
           </div>
           <nav class="admin-pagination" id="item-review-pagination" aria-label="Report pages"></nav>
@@ -206,6 +214,16 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . 'admin-shell.php';
         status.className = `status-pill ${item.status.replaceAll("_", "-")}`;
         status.textContent = item.status.replaceAll("_", " ");
         statusCell.append(status);
+
+        const actionsCell = addCell(row, "");
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "admin-page-button";
+        deleteButton.textContent = "Delete";
+        deleteButton.setAttribute("aria-label", `Delete ${item.title}`);
+        deleteButton.addEventListener("click", () => deleteAdminItem(item.id, item.title));
+        actionsCell.append(deleteButton);
+
         reviewRows.append(row);
       }
       const pagination = document.querySelector("#item-review-pagination");
@@ -389,6 +407,38 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . 'admin-shell.php';
         rows.append(row);
       }
     }
+
+  async function deleteAdminItem(itemId, itemTitle) {
+    const confirmed = window.confirm(
+      `Are you sure you want to permanently delete "${itemTitle}"?\n\nThis will also delete its related claims, images, and history. This action cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      const response = await fetch("api.php?action=admin-delete-item", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": csrfToken
+        },
+        body: JSON.stringify({ itemId: Number(itemId) })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Unable to delete this item.");
+      }
+
+      window.alert(result.message || "Item deleted successfully.");
+      await loadAdminData();
+    } catch (error) {
+      console.error("Unable to delete Campus Finds item.", error);
+      window.alert(error.message || "Could not delete the item. Please try again.");
+    }
+  }
 
     async function loadAdminData() {
       try {
