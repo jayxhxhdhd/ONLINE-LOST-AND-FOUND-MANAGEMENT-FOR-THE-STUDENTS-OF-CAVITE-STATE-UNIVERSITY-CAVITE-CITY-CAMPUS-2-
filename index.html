@@ -90,7 +90,7 @@
 
             <div class="form-options">
               <label class="remember" for="remember">
-                <input id="remember" name="remember" type="checkbox" required>
+                <input id="remember" name="remember" type="checkbox">
                 <span>Remember me</span>
               </label>
               <a class="text-link" href="reset-password.html">Forgot password?</a>
@@ -112,7 +112,7 @@
               <rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.6"/>
               <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
             </svg>
-            <span>Remember me must be checked before login. On a shared computer, log out when you’re done.</span>
+            <span>Remember me is optional. On a shared computer, log out when you’re done.</span>
           </div>
         </div>
       </section>
@@ -129,7 +129,7 @@
     const passwordToggle = document.querySelector("#toggle-password");
     const loginForm = document.querySelector("#login-form");
     const formMessage = document.querySelector("#form-message");
-    const rememberCheckbox = document.querySelector("#remember");
+    
     const loginButton = loginForm.querySelector("button[type='submit']");
 
     passwordToggle.addEventListener("click", () => {
@@ -178,11 +178,6 @@
       event.preventDefault();
       formMessage.textContent = "";
       formMessage.classList.remove("success");
-      if (!rememberCheckbox.checked) {
-        formMessage.textContent = "Please check ‘Remember me’ before logging in.";
-        rememberCheckbox.focus();
-        return;
-      }
       if (!csrfToken) {
         formMessage.textContent = "Campus Finds is still connecting. Wait a moment and try again.";
         return;
