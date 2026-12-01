@@ -26,23 +26,6 @@ update-hermes.sh
 # Monetization planning — private, never committed
 monetization/
 
-
-# Python virtual environment
-.venv/
-
-# Python cache files
-__pycache__/
-*.py[cod]
-
-# Runtime sessions
-.runtime-sessions/
-
-# Visual Studio temporary files
-.vs/
-
-# Local VS Code workspace settings
-.vscode/
-
 # Python virtual environments
 venv/
 .venv/
