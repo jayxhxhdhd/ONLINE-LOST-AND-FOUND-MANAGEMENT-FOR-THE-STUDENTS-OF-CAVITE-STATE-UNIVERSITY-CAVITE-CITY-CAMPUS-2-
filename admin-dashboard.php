@@ -130,12 +130,113 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . 'admin-shell.php';
     const errorMessage = document.querySelector("#admin-error");
     let currentItems = [];
 
-    function addCell(row, value) {
-      const cell = document.createElement("td");
-      cell.textContent = value || "—";
-      row.append(cell);
-      return cell;
-    }
+   function addCell(row, value) {
+  // existing code
+}
+
+// PASTE openItemPhotoManager() HERE
+
+function renderItemReviews(items, page = 1) {
+  // existing code
+}
+
+async function openItemPhotoManager(item) {
+  const response = await fetch(
+    `api.php?action=admin-item-images&itemId=${encodeURIComponent(item.id)}`,
+    { credentials: "same-origin" }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    window.alert(result.error || "Unable to load report photos.");
+    return;
+  }
+
+  const images = result.images || [];
+
+  if (images.length === 0) {
+    window.alert("This report has no uploaded photos.");
+    return;
+  }
+
+  const panel = document.createElement("div");
+  panel.className = "admin-photo-manager";
+
+  const heading = document.createElement("h3");
+  heading.textContent = `Photos: ${item.title}`;
+  panel.append(heading);
+
+  for (const photo of images) {
+    const photoRow = document.createElement("div");
+    photoRow.className = "admin-photo-row";
+
+    const image = document.createElement("img");
+    image.src = `api.php?action=image&imageId=${encodeURIComponent(photo.image_id)}`;
+    image.alt = `Photo of ${item.title}`;
+    image.loading = "lazy";
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.textContent = "Remove Photo";
+    removeButton.className = "admin-page-button";
+
+    removeButton.addEventListener("click", async () => {
+      const confirmed = window.confirm(
+        "Are you sure you want to remove this photo? This action cannot be undone."
+      );
+
+      if (!confirmed) return;
+
+      removeButton.disabled = true;
+
+      try {
+        const deleteResponse = await fetch("api.php?action=delete-item-image", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken
+          },
+          body: JSON.stringify({
+            imageId: Number(photo.image_id)
+          })
+        });
+
+        const deleteResult = await deleteResponse.json();
+
+        if (!deleteResponse.ok) {
+          throw new Error(deleteResult.error || "Unable to delete photo.");
+        }
+
+        photoRow.remove();
+
+        if (panel.querySelectorAll(".admin-photo-row").length === 0) {
+          const emptyMessage = document.createElement("p");
+          emptyMessage.textContent = "No photos remaining for this report.";
+          panel.append(emptyMessage);
+        }
+
+      } catch (error) {
+        window.alert(error.message);
+        removeButton.disabled = false;
+      }
+    });
+
+    photoRow.append(image, removeButton);
+    panel.append(photoRow);
+  }
+
+  const closeButton = document.createElement("button");
+  closeButton.type = "button";
+  closeButton.textContent = "Close";
+  closeButton.className = "admin-page-button";
+
+  closeButton.addEventListener("click", () => panel.remove());
+
+  panel.append(closeButton);
+  document.body.append(panel);
+}
 
     function makeOverviewItem(primary, secondary, status, icon) {
       const row = document.createElement("div");
@@ -198,8 +299,23 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . 'admin-shell.php';
         itemDescription.textContent = `${item.category} · ${item.location} · ${item.incident_date}`;
         itemCopy.append(itemName, itemDescription);
         itemSummary.append(thumbnail, itemCopy);
+      
         itemCell.append(itemSummary);
-        addCell(row, item.item_type);
+
+const managePhotosButton = document.createElement("button");
+managePhotosButton.type = "button";
+managePhotosButton.className = "admin-page-button";
+managePhotosButton.textContent = "Manage Photos";
+
+managePhotosButton.addEventListener("click", () => {
+  console.log("Manage Photos clicked. Report ID:", item.id);
+  openItemPhotoManager(item);
+});
+
+itemCell.append(managePhotosButton);
+
+addCell(row, item.item_type);
+
         addCell(row, `${item.reporter_first_name} ${item.reporter_last_name}`);
         const statusCell = addCell(row, "");
         const status = document.createElement("span");

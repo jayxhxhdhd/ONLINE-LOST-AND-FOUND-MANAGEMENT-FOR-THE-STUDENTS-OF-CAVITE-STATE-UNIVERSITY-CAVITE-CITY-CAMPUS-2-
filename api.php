@@ -224,35 +224,61 @@ try {
         ]);
     }
 
-    if ($method === 'GET' && $action === 'image') {
-        $viewer = campus_current_user();
-        if (!$viewer) {
-            campus_json(['error' => 'Please log in to continue.'], 401);
-        }
-        $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
-        if (!$id) {
-            campus_json(['error' => 'Choose a valid item image.'], 422);
-        }
+  
+if ($method === 'GET' && $action === 'image') {
+    $viewer = campus_current_user();
+
+    if (!$viewer) {
+        campus_json(['error' => 'Please log in to continue.'], 401);
+    }
+
+    $imageId = filter_var($_GET['imageId'] ?? null, FILTER_VALIDATE_INT);
+    $itemId = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+
+    if ($imageId && $imageId > 0) {
         $statement = campus_db()->prepare(
             "SELECT im.mime_type, im.image_data, i.reporter_id, i.status
-             FROM item_images im JOIN items i ON i.id = im.item_id WHERE i.id = :id"
+             FROM item_images im
+             JOIN items i ON i.id = im.item_id
+             WHERE im.image_id = :image_id"
         );
-        $statement->execute(['id' => $id]);
-        $image = $statement->fetch();
-        if (
-            !$image
-            || !in_array($image['status'], ['published', 'resolved'], true)
-                && (int) $image['reporter_id'] !== (int) $viewer['id']
-                && $viewer['role'] !== 'admin'
-        ) {
-            campus_json(['error' => 'This item image is unavailable.'], 404);
-        }
-        header('Content-Type: ' . $image['mime_type']);
-        header('X-Content-Type-Options: nosniff');
-        header('Cache-Control: private, max-age=300');
-        echo $image['image_data'];
-        exit;
+
+        $statement->execute(['image_id' => $imageId]);
+    } elseif ($itemId && $itemId > 0) {
+        $statement = campus_db()->prepare(
+            "SELECT im.mime_type, im.image_data, i.reporter_id, i.status
+             FROM item_images im
+             JOIN items i ON i.id = im.item_id
+             WHERE i.id = :id
+             ORDER BY im.image_id ASC
+             LIMIT 1"
+        );
+
+        $statement->execute(['id' => $itemId]);
+    } else {
+        campus_json(['error' => 'Choose a valid item image.'], 422);
     }
+
+    $image = $statement->fetch();
+
+    if (
+        !$image
+        || (
+            !in_array($image['status'], ['published', 'resolved'], true)
+            && (int) $image['reporter_id'] !== (int) $viewer['id']
+            && $viewer['role'] !== 'admin'
+        )
+    ) {
+        campus_json(['error' => 'This item image is unavailable.'], 404);
+    }
+
+    header('Content-Type: ' . $image['mime_type']);
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: private, max-age=300');
+
+    echo $image['image_data'];
+    exit;
+}
 
     if ($method === 'GET' && $action === 'claim-image') {
         $viewer = campus_current_user();
@@ -415,6 +441,26 @@ try {
         )->fetchAll();
         campus_json(['items' => $items]);
     }
+    if ($method === 'GET' && $action === 'admin-item-images') {
+    campus_require_api_role('admin');
+
+    $itemId = filter_var($_GET['itemId'] ?? null, FILTER_VALIDATE_INT);
+
+    if (!$itemId || $itemId < 1) {
+        campus_json(['error' => 'Invalid report ID.'], 422);
+    }
+
+    $statement = campus_db()->prepare(
+        'SELECT image_id, mime_type
+         FROM item_images
+         WHERE item_id = :item_id
+         ORDER BY image_id ASC'
+    );
+
+    $statement->execute(['item_id' => $itemId]);
+
+    campus_json(['images' => $statement->fetchAll()]);
+}
 
     if ($method === 'GET' && $action === 'admin-smart-matches') {
         campus_require_api_role('admin');
@@ -1016,12 +1062,37 @@ try {
             campus_json(['error' => 'Fill in each field with valid lost/found item details.'], 422);
         }
 
-        $imageData = null;
-        $imageMime = null;
-        $imageDataUrl = $input['imageData'] ?? '';
-        if ($imageDataUrl !== '') {
-            [$imageData, $imageMime] = campus_decode_item_image($imageDataUrl);
+        
+        $imageDataUrls = $input['imageData'] ?? [];
+
+        // Keep compatibility with older submissions that send one image as a string.
+        if (is_string($imageDataUrls)) {
+            $imageDataUrls = $imageDataUrls === '' ? [] : [$imageDataUrls];
         }
+
+        if (!is_array($imageDataUrls) || count($imageDataUrls) > 4) {
+            campus_json(['error' => 'You can upload a maximum of 4 images per report.'], 422);
+        }
+
+        $images = [];
+
+        foreach ($imageDataUrls as $imageDataUrl) {
+            if (!is_string($imageDataUrl)) {
+                campus_json(['error' => 'Invalid image data.'], 422);
+            }
+
+            error_log(
+            'Campus Finds image debug: ' .
+            gettype($imageDataUrl) . ' | ' .
+            (is_string($imageDataUrl) ? substr($imageDataUrl, 0, 40) : 'not a string')
+            );
+            [$imageData, $imageMime] = campus_decode_item_image($imageDataUrl);
+            $images[] = [
+                'data' => $imageData,
+                'mime' => $imageMime,
+            ];
+        }
+
 
         $database = campus_db();
         $database->beginTransaction();
@@ -1054,15 +1125,20 @@ try {
                 'actor_id' => $user['id'],
                 'details' => 'Student reported a ' . $type . ' item.',
             ]);
-            if ($imageData !== null) {
+           
+            if ($images !== []) {
                 $imageStatement = $database->prepare(
                     'INSERT INTO item_images (item_id, mime_type, image_data) VALUES (:item_id, :mime_type, :image_data)'
                 );
-                $imageStatement->bindValue(':item_id', $itemId, PDO::PARAM_INT);
-                $imageStatement->bindValue(':mime_type', $imageMime, PDO::PARAM_STR);
-                $imageStatement->bindValue(':image_data', $imageData, PDO::PARAM_LOB);
-                $imageStatement->execute();
+
+                foreach ($images as $image) {
+                    $imageStatement->bindValue(':item_id', $itemId, PDO::PARAM_INT);
+                    $imageStatement->bindValue(':mime_type', $image['mime'], PDO::PARAM_STR);
+                    $imageStatement->bindValue(':image_data', $image['data'], PDO::PARAM_LOB);
+                    $imageStatement->execute();
+                }
             }
+
             $database->commit();
         } catch (Throwable $error) {
             $database->rollBack();
@@ -1070,7 +1146,34 @@ try {
         }
         campus_json(['message' => 'Your report is now visible in Browse lost and found.', 'itemId' => $itemId], 201);
     }
+if ($action === 'delete-item-image') {
+    campus_require_api_role('admin');
 
+    $imageId = filter_var(
+        $input['imageId'] ?? null,
+        FILTER_VALIDATE_INT
+    );
+
+    if (!$imageId || $imageId < 1) {
+        campus_json(['error' => 'Invalid image ID.'], 422);
+    }
+
+    $database = campus_db();
+
+    $statement = $database->prepare(
+        'DELETE FROM item_images WHERE image_id = :image_id'
+    );
+
+    $statement->execute([
+        'image_id' => $imageId,
+    ]);
+
+    if ($statement->rowCount() === 0) {
+        campus_json(['error' => 'Photo not found.'], 404);
+    }
+
+    campus_json(['message' => 'Photo deleted successfully.']);
+}
     if ($action === 'claim-item') {
         $user = campus_require_api_role('student');
         $itemId = filter_var($input['itemId'] ?? null, FILTER_VALIDATE_INT);

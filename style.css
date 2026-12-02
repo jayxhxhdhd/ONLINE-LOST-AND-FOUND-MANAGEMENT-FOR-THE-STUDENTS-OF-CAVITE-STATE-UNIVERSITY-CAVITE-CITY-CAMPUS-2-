@@ -3374,13 +3374,31 @@ input {
   font-weight: 400;
 }
 
+
+#image-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.selected-image-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
 .report-image-preview {
   display: block;
-  width: min(100%, 260px);
-  max-height: 180px;
-  margin-top: 10px;
+  width: 100%;
+  height: 150px;
   border-radius: 5px;
   object-fit: cover;
+}
+
+.selected-image-preview button {
+  align-self: flex-start;
 }
 
 .report-guidance {

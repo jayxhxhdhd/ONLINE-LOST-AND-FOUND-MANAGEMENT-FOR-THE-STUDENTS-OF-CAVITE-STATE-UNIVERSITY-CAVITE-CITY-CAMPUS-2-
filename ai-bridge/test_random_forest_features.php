@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app.php';
+require_once __DIR__ . '/random_forest_features.php';
 
 $database = campus_db();
 $imageItems = $database->query(

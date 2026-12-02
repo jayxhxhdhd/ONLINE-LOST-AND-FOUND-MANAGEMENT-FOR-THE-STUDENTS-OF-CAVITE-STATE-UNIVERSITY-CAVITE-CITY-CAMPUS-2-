@@ -1,0 +1,48 @@
+{
+    "examples": 45,
+    "training_examples": 33,
+    "testing_examples": 12,
+    "class_counts": {
+        "match": 25,
+        "non_match": 20
+    },
+    "accuracy": 0.75,
+    "classification_report": {
+        "non_match": {
+            "precision": 0.75,
+            "recall": 0.6,
+            "f1-score": 0.6666666666666666,
+            "support": 5.0
+        },
+        "match": {
+            "precision": 0.75,
+            "recall": 0.8571428571428571,
+            "f1-score": 0.8,
+            "support": 7.0
+        },
+        "accuracy": 0.75,
+        "macro avg": {
+            "precision": 0.75,
+            "recall": 0.7285714285714285,
+            "f1-score": 0.7333333333333334,
+            "support": 12.0
+        },
+        "weighted avg": {
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1-score": 0.7444444444444445,
+            "support": 12.0
+        }
+    },
+    "features": [
+        "title_similarity",
+        "description_similarity",
+        "location_similarity",
+        "category_match",
+        "date_difference_days",
+        "image_similarity",
+        "brand_match",
+        "color_match",
+        "size_match"
+    ]
+}

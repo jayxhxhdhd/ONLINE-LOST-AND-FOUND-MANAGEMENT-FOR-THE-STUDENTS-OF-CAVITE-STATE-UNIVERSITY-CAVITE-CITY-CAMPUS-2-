@@ -744,8 +744,338 @@ function campus_ml_pair_score(array $lost, array $found, array $vectors, array $
  * Rank lost/found pairs with a local TF-IDF model. This is an unsupervised
  * text-matching model, so it needs no training dataset or external AI service.
  */
-function campus_ml_rank_item_matches(array $items, int $limit = 20): array
+
+function campus_ml_image_embeddings(array $items): array
 {
+    $itemIds = array_values(array_unique(array_filter(
+        array_map(static fn (array $item): int => (int) ($item['id'] ?? 0), $items),
+        static fn (int $id): bool => $id > 0
+    )));
+
+    if ($itemIds === []) {
+        return [];
+    }
+
+    $placeholders = implode(',', array_fill(0, count($itemIds), '?'));
+    $statement = campus_db()->prepare(
+        "SELECT item_id, image_data FROM item_images
+         WHERE item_id IN ($placeholders)"
+    );
+    $statement->execute($itemIds);
+
+    $temporaryFiles = [];
+    $manifestPath = null;
+
+    try {
+        $imagePaths = [];
+
+        while ($image = $statement->fetch(PDO::FETCH_ASSOC)) {
+            $itemId = (int) $image['item_id'];
+            $temporaryPath = tempnam(sys_get_temp_dir(), 'campus_ml_');
+
+            if ($temporaryPath === false) {
+                throw new RuntimeException('Could not create a temporary image file.');
+            }
+
+            $temporaryFiles[] = $temporaryPath;
+
+            if (file_put_contents($temporaryPath, $image['image_data']) === false) {
+                throw new RuntimeException('Could not save a temporary image file.');
+            }
+
+            $imagePaths[(string) $itemId] = $temporaryPath;
+        }
+
+        if ($imagePaths === []) {
+            return [];
+        }
+
+        $manifestPath = tempnam(sys_get_temp_dir(), 'campus_ml_manifest_');
+
+        if ($manifestPath === false) {
+            throw new RuntimeException('Could not create the AI image manifest.');
+        }
+
+        file_put_contents(
+            $manifestPath,
+            json_encode($imagePaths, JSON_THROW_ON_ERROR)
+        );
+
+        $pythonPath = __DIR__ . DIRECTORY_SEPARATOR . '.venv'
+            . DIRECTORY_SEPARATOR . 'Scripts'
+            . DIRECTORY_SEPARATOR . 'python.exe';
+
+        $scriptPath = __DIR__ . DIRECTORY_SEPARATOR . 'ai'
+            . DIRECTORY_SEPARATOR . 'image_matcher.py';
+
+        $process = proc_open(
+            [$pythonPath, $scriptPath, '--manifest', $manifestPath],
+            [
+                0 => ['pipe', 'r'],
+                1 => ['pipe', 'w'],
+                2 => ['pipe', 'w'],
+            ],
+            $pipes
+        );
+
+        if (!is_resource($process)) {
+            throw new RuntimeException('Could not start the Python AI process.');
+        }
+
+        fclose($pipes[0]);
+        $output = stream_get_contents($pipes[1]);
+        $errorOutput = stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+
+        $exitCode = proc_close($process);
+        $result = json_decode($output, true);
+
+        if ($exitCode !== 0 || !is_array($result) || isset($result['error'])) {
+            throw new RuntimeException(
+                'AI image processing failed: ' .
+                ($result['error'] ?? $errorOutput ?? 'Unknown error.')
+            );
+        }
+
+        $embeddings = [];
+
+        foreach ($result['embeddings'] ?? [] as $itemId => $embedding) {
+            $embeddings[(int) $itemId] = $embedding;
+        }
+
+        return $embeddings;
+    } finally {
+        foreach ($temporaryFiles as $temporaryFile) {
+            if (is_file($temporaryFile)) {
+                unlink($temporaryFile);
+            }
+        }
+
+        if ($manifestPath !== null && is_file($manifestPath)) {
+            unlink($manifestPath);
+        }
+    }
+}
+
+require_once __DIR__ . '/ai-bridge/random_forest_features.php';
+
+function campus_rf_predict_pairs(array $featureRows): array
+{
+    if ($featureRows === []) {
+        return [];
+    }
+
+    $pythonPath = __DIR__ . DIRECTORY_SEPARATOR . '.venv'
+        . DIRECTORY_SEPARATOR . 'Scripts'
+        . DIRECTORY_SEPARATOR . 'python.exe';
+
+    $scriptPath = __DIR__ . DIRECTORY_SEPARATOR . 'ai'
+        . DIRECTORY_SEPARATOR . 'training'
+        . DIRECTORY_SEPARATOR . 'predict_random_forest.py';
+
+    $process = proc_open(
+        [$pythonPath, $scriptPath],
+        [
+            0 => ['pipe', 'r'],
+            1 => ['pipe', 'w'],
+            2 => ['pipe', 'w'],
+        ],
+        $pipes
+    );
+
+    if (!is_resource($process)) {
+        throw new RuntimeException('Could not start the Random Forest process.');
+    }
+
+    try {
+        $input = json_encode($featureRows, JSON_THROW_ON_ERROR);
+
+        fwrite($pipes[0], $input);
+        fclose($pipes[0]);
+
+        $output = stream_get_contents($pipes[1]);
+        $errorOutput = stream_get_contents($pipes[2]);
+
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+
+        $exitCode = proc_close($process);
+
+        $result = json_decode($output, true);
+
+        if (
+            $exitCode !== 0
+            || !is_array($result)
+            || isset($result['error'])
+            || !isset($result['predictions'])
+            || !is_array($result['predictions'])
+            || count($result['predictions']) !== count($featureRows)
+        ) {
+            throw new RuntimeException(
+                'Random Forest prediction failed: '
+                . ($result['error'] ?? $errorOutput ?: 'Invalid Python response.')
+            );
+        }
+
+        return $result['predictions'];
+    } catch (Throwable $exception) {
+        foreach ($pipes as $pipe) {
+            if (is_resource($pipe)) {
+                fclose($pipe);
+            }
+        }
+
+        proc_close($process);
+
+        throw $exception;
+    }
+}
+
+function campus_ml_rank_item_matches(array $items, int $limit = 20): array
+{ 
+    // Try Random Forest ranking first.
+    try {
+        $lostItems = array_values(array_filter(
+            $items,
+            static fn (array $item): bool => ($item['item_type'] ?? '') === 'lost'
+        ));
+
+        $foundItems = array_values(array_filter(
+            $items,
+            static fn (array $item): bool => ($item['item_type'] ?? '') === 'found'
+        ));
+
+        $imageEmbeddings = campus_ml_image_embeddings($items);
+
+        $pairs = [];
+        $featureRows = [];
+
+        foreach ($lostItems as $lost) {
+            foreach ($foundItems as $found) {
+                $features = campus_rf_extract_features(
+                    $lost,
+                    $found,
+                    $imageEmbeddings
+                );
+
+                $pairs[] = [
+                    'lost' => $lost,
+                    'found' => $found,
+                    'features' => $features,
+                ];
+
+                $featureRows[] = $features;
+            }
+        }
+
+        if ($featureRows === []) {
+            return [];
+        }
+
+        // Predict all candidate pairs in one Python process.
+        $predictions = campus_rf_predict_pairs($featureRows);
+
+        $matches = [];
+
+        foreach ($pairs as $index => $pair) {
+            $prediction = $predictions[$index];
+
+            // Only display pairs classified as potential matches.
+            if ((int) ($prediction['is_match'] ?? 0) !== 1) {
+                continue;
+            }
+
+            $probability = max(
+                0.0,
+                min(1.0, (float) $prediction['match_probability'])
+            );
+
+            $score = (int) round($probability * 100);
+            $features = $pair['features'];
+
+            $reasons = [];
+
+            if (($features['category_match'] ?? 0) === 1.0) {
+                $reasons[] = 'same category';
+            }
+
+            if (($features['title_similarity'] ?? 0) >= 0.2) {
+                $reasons[] = 'similar item words';
+            }
+
+            if (($features['description_similarity'] ?? 0) >= 0.2) {
+                $reasons[] = 'similar description';
+            }
+
+            if (($features['location_similarity'] ?? 0) >= 0.2) {
+                $reasons[] = 'similar location';
+            }
+
+            if (
+                $features['date_difference_days'] !== null
+                && $features['date_difference_days'] <= 7
+            ) {
+                $reasons[] = 'reported within '
+                    . $features['date_difference_days']
+                    . ' days';
+            }
+
+            if (($features['image_similarity'] ?? 0) >= 0.7) {
+                $reasons[] = 'similar item images';
+            }
+
+            if (($features['brand_match'] ?? null) === 1.0) {
+                $reasons[] = 'same brand';
+            }
+
+            if (($features['color_match'] ?? null) === 1.0) {
+                $reasons[] = 'same color';
+            }
+
+            if (($features['size_match'] ?? null) === 1.0) {
+                $reasons[] = 'same size';
+            }
+
+            if ($reasons === []) {
+                $reasons[] = 'similar overall report details';
+            }
+
+            $matches[] = [
+                'score' => $score,
+                'confidence' => $score >= 75
+                    ? 'high'
+                    : ($score >= 50 ? 'medium' : 'low'),
+                'reasons' => $reasons,
+                'lost' => [
+                    'id' => (int) $pair['lost']['id'],
+                    'title' => (string) $pair['lost']['title'],
+                    'category' => (string) $pair['lost']['category'],
+                    'location' => (string) $pair['lost']['location'],
+                    'incident_date' => (string) $pair['lost']['incident_date'],
+                ],
+                'found' => [
+                    'id' => (int) $pair['found']['id'],
+                    'title' => (string) $pair['found']['title'],
+                    'category' => (string) $pair['found']['category'],
+                    'location' => (string) $pair['found']['location'],
+                    'incident_date' => (string) $pair['found']['incident_date'],
+                ],
+            ];
+        }
+
+        usort($matches, static function (array $left, array $right): int {
+            return $right['score'] <=> $left['score'];
+        });
+
+        return array_slice($matches, 0, max(1, min($limit, 50)));
+
+    } catch (Throwable $exception) {
+        error_log('Random Forest matching failed: ' . $exception->getMessage());
+
+        // Continue to the original TF-IDF matching system below.
+    }
+
     $documentCounts = [];
     $documentFrequency = [];
     foreach ($items as $item) {

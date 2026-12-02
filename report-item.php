@@ -98,10 +98,20 @@ if ($isAdmin) {
                 <textarea id="item-description" name="description" rows="5" minlength="15" maxlength="2000" placeholder="Describe the item and any helpful identifying details. Do not include passwords or sensitive personal information." required></textarea>
               </div>
               <div class="field">
-                <label for="item-image">Photo <span class="field-optional">(optional, max 10 MB)</span></label>
-                <input id="item-image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
-                <p class="field-hint">JPEG, PNG, or WebP. Avoid photos showing student IDs, phone numbers, or private information.</p>
-                <img id="image-preview" class="report-image-preview" alt="Preview of selected item photo" hidden>
+                <label for="item-image">Photos <span class="field-optional">(optional, up to 4 images, max 10 MB each)</span></label>
+                <input
+                  id="item-image"
+                  name="image"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  multiple
+                >
+                <p class="field-hint">
+                  You can upload up to 4 JPEG, PNG, or WebP images.
+                  Different angles of the item help with matching.
+                  Avoid photos showing student IDs, phone numbers, or private information.
+                </p>
+                <div id="image-preview" class="report-image-preview"></div>
               </div>
               <div class="profile-actions">
                 <button class="submit-button" id="submit-report" type="submit">Submit report</button>
@@ -311,20 +321,63 @@ if ($isAdmin) {
       });
     }
 
-    imageInput.addEventListener("change", () => {
-      const file = imageInput.files[0];
-      imagePreview.hidden = true;
-      if (!file) return;
-      if (file.size > 10 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-        imageInput.setCustomValidity("Choose a JPEG, PNG, or WebP image no larger than 10 MB.");
-        imageInput.reportValidity();
-        imageInput.value = "";
-        return;
-      }
-      imageInput.setCustomValidity("");
-      imagePreview.src = URL.createObjectURL(file);
-      imagePreview.hidden = false;
+   
+let selectedImages = [];
+
+imageInput.addEventListener("change", () => {
+  const newFiles = Array.from(imageInput.files);
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+  if (selectedImages.length + newFiles.length > 4) {
+    message.textContent = "You can upload a maximum of 4 images.";
+    message.classList.add("error");
+    imageInput.value = "";
+    return;
+  }
+
+  for (const file of newFiles) {
+    if (file.size > 5 * 1024 * 1024 || !allowedTypes.includes(file.type)) {
+      message.textContent = "Each image must be JPEG, PNG, or WebP and no larger than 10 MB.";
+      message.classList.add("error");
+      imageInput.value = "";
+      return;
+    }
+  }
+
+  message.textContent = "";
+  message.classList.remove("error");
+
+  selectedImages.push(...newFiles);
+  imageInput.value = "";
+
+  renderImagePreviews();
+});
+
+function renderImagePreviews() {
+  imagePreview.innerHTML = "";
+
+  selectedImages.forEach((file, index) => {
+    const container = document.createElement("div");
+    container.className = "selected-image-preview";
+
+    const image = document.createElement("img");
+    image.src = URL.createObjectURL(file);
+    image.alt = `Selected item photo ${index + 1}`;
+    image.className = "report-image-preview";
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.textContent = "Remove";
+    removeButton.addEventListener("click", () => {
+      selectedImages.splice(index, 1);
+      renderImagePreviews();
     });
+
+    container.append(image, removeButton);
+    imagePreview.appendChild(container);
+  });
+}
+
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -333,7 +386,13 @@ if ($isAdmin) {
       submitButton.disabled = true;
       try {
         const data = Object.fromEntries(new FormData(form).entries());
-        data.imageData = imageInput.files[0] ? await readImage(imageInput.files[0]) : "";
+       data.imageData = await Promise.all(
+  selectedImages.map((file) => readImage(file))
+);
+        console.log(
+          "Image data prefixes:",
+          data.imageData.map((image) => image.slice(0, 40))
+        );
         delete data.image;
         const response = await fetch("api.php?action=report-item", {
           method: "POST",

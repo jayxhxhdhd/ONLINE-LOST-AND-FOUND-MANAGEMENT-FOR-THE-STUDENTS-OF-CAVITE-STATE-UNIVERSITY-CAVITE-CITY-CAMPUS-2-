@@ -3,17 +3,66 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/app.php';
+require_once __DIR__ . '/random_forest_features.php';
 
 $database = campus_db();
 
 // Only use pairs whose physical identity has been verified.
+
 $pairs = [
-    [1, 2, 1],   // Backpack - Match
-    [3, 4, 1],   // Rubber Shoes - Match
-    [5, 7, 0],   // Adidas Shoes - Non-match
-    [8, 9, 0],   // Water Bottle - Non-match
-    [11, 10, 0], // Ballpen - Non-match
-    [13, 12, 0], // Socks - Non-match
+    // MATCH = 1
+
+    [1, 2, 1],       // Backpack
+    [3, 4, 1],       // Rubber Shoes
+    [14, 15, 1],     // AirPods Pro
+    [20, 19, 1],     // Green Table Tennis Paddle
+    [24, 25, 1],     // White iPad with Pink Case
+    [29, 46, 1],     // Blue AirPods
+
+    [55, 56, 1],     // White Handbag
+    [57, 58, 1],     // Brown LV Bag
+    [59, 60, 1],     // Black MCM Handbag
+    [61, 62, 1],     // Red and White Mirror
+    [63, 64, 1],     // Prada Black Bag
+    [65, 66, 1],     // Small Black Speaker
+    [67, 68, 1],     // Tiffany Blue Tumbler
+    [69, 70, 1],     // White Yankees Cap
+    [71, 72, 1],     // White Anime Hoodie
+
+    [101, 102, 1],   // Perfect in Pink Perfume
+    [99, 100, 1],    // White iPad with Yellow Case
+    [97, 98, 1],     // White Scissors
+    [95, 96, 1],     // Black Glasses
+    [93, 94, 1],     // Pink McDonald's Mug
+    [91, 92, 1],     // Small White Speaker
+    [89, 90, 1],     // Pink Purse
+    [87, 88, 1],     // Black and White Headband
+    [85, 86, 1],     // Green Bag with ID
+    [83, 84, 1],     // Fish-Style Wallet
+
+    // NON-MATCH = 0
+
+    [5, 7, 0],       // Adidas Shoes
+    [8, 9, 0],       // Water Bottles
+    [11, 10, 0],     // Ballpens
+    [13, 12, 0],     // Socks
+    [16, 17, 0],     // Black Bags
+    [23, 22, 0],     // iPhones
+    [27, 28, 0],     // Shades
+    [29, 26, 0],     // Blue AirPods vs Blue Earphones
+    [30, 31, 0],     // Chargers
+    [73, 74, 0],     // Cellphones
+
+    [119, 120, 0],   // Yellow vs Pink Slippers
+    [117, 118, 0],   // Green vs Gold Paper Bags
+    [115, 116, 0],   // Nike Shoes
+    [113, 114, 0],   // Nike Basketball Shoes
+    [111, 112, 0],   // JBL Speakers
+    [109, 110, 0],   // Silver vs Gold Ballpens
+    [107, 108, 0],   // Huawei vs MacBook
+    [105, 106, 0],   // Basketball Shoes
+    [103, 104, 0],   // Portable Cookers
+    [121, 122, 0],   // Black Jackets
 ];
 
 $features = [

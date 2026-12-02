@@ -28,19 +28,19 @@ FEATURES = [
 
 def main():
     with DATASET_PATH.open("r", newline="", encoding="utf-8") as file:
-    reader = csv.DictReader(file)
+        reader = csv.DictReader(file)
 
-    required_columns = set(FEATURES + ["is_match"])
-    actual_columns = set(reader.fieldnames or [])
+        required_columns = set(FEATURES + ["is_match"])
+        actual_columns = set(reader.fieldnames or [])
 
-    missing_columns = required_columns - actual_columns
+        missing_columns = required_columns - actual_columns
 
-    if missing_columns:
-        raise ValueError(
-            f"Missing CSV columns: {', '.join(sorted(missing_columns))}"
-        )
+        if missing_columns:
+            raise ValueError(
+                f"Missing CSV columns: {', '.join(sorted(missing_columns))}"
+            )
 
-    rows = list(reader)
+        rows = list(reader)
 
     if len(rows) < 10:
         raise ValueError(
