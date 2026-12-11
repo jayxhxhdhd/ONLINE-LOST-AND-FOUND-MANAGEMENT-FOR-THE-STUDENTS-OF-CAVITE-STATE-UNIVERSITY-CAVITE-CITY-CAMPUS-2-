@@ -71,7 +71,7 @@ function campus_db(): PDO
             password_hash VARCHAR(255) NOT NULL,
             role VARCHAR(20) NOT NULL,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            CONSTRAINT users_role_check CHECK (role IN ('student', 'admin'))
+            CONSTRAINT users_role_check CHECK (role IN ('student', 'staff', 'admin'))
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
     $database->exec(
@@ -233,6 +233,7 @@ function campus_db(): PDO
             last_name VARCHAR(100) NOT NULL,
             student_number VARCHAR(100) NOT NULL,
             program VARCHAR(255) NOT NULL,
+            role VARCHAR(20) NOT NULL DEFAULT 'student',
             password_hash VARCHAR(255) NOT NULL,
             code_hash VARCHAR(255) NOT NULL,
             expires_at DATETIME NOT NULL,
@@ -241,6 +242,26 @@ function campus_db(): PDO
             INDEX pending_registrations_expiry (expires_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
+    $pendingRoleColumn = $database->query("SHOW COLUMNS FROM pending_registrations LIKE 'role'")->fetch();
+    if (!$pendingRoleColumn) {
+        $database->exec("ALTER TABLE pending_registrations ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'student' AFTER program");
+    }
+    $usersTableDefinition = $database->query('SHOW CREATE TABLE users')->fetch();
+    $usersCreateSql = is_array($usersTableDefinition) ? (string) ($usersTableDefinition['Create Table'] ?? '') : '';
+    if (!str_contains($usersCreateSql, "'staff'")) {
+        $roleConstraint = $database->query(
+            "SELECT CONSTRAINT_NAME
+             FROM information_schema.TABLE_CONSTRAINTS
+             WHERE CONSTRAINT_SCHEMA = DATABASE()
+               AND TABLE_NAME = 'users'
+               AND CONSTRAINT_NAME = 'users_role_check'
+               AND CONSTRAINT_TYPE = 'CHECK'"
+        )->fetchColumn();
+        if ($roleConstraint) {
+            $database->exec('ALTER TABLE users DROP CONSTRAINT users_role_check');
+        }
+        $database->exec("ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('student', 'staff', 'admin'))");
+    }
     $database->exec(
         "CREATE TABLE IF NOT EXISTS item_history (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -316,7 +337,7 @@ function campus_postgres_db(): PDO
             program VARCHAR(255) NOT NULL DEFAULT '',
             email VARCHAR(254) NOT NULL UNIQUE,
             password_hash VARCHAR(255) NOT NULL,
-            role VARCHAR(20) NOT NULL CHECK (role IN ('student', 'admin')),
+            role VARCHAR(20) NOT NULL CHECK (role IN ('student', 'staff', 'admin')),
             created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
         )",
         "CREATE TABLE IF NOT EXISTS items (
@@ -388,6 +409,7 @@ function campus_postgres_db(): PDO
             last_name VARCHAR(100) NOT NULL,
             student_number VARCHAR(100) NOT NULL,
             program VARCHAR(255) NOT NULL,
+            role VARCHAR(20) NOT NULL DEFAULT 'student',
             password_hash VARCHAR(255) NOT NULL,
             code_hash VARCHAR(255) NOT NULL,
             expires_at TIMESTAMPTZ NOT NULL,
@@ -473,6 +495,17 @@ function campus_postgres_db(): PDO
     foreach ($schemaStatements as $schemaStatement) {
         $database->exec($schemaStatement);
     }
+
+    $roleConstraintDefinition = $database->query(
+        "SELECT pg_get_constraintdef(oid)
+         FROM pg_constraint
+         WHERE conrelid = 'users'::regclass AND conname = 'users_role_check'"
+    )->fetchColumn();
+    if (!is_string($roleConstraintDefinition) || !str_contains($roleConstraintDefinition, "'staff'")) {
+        $database->exec('ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check');
+        $database->exec("ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('student', 'staff', 'admin'))");
+    }
+    $database->exec("ALTER TABLE pending_registrations ADD COLUMN IF NOT EXISTS role VARCHAR(20) NOT NULL DEFAULT 'student'");
 
     return $database;
 }
@@ -796,7 +829,11 @@ function campus_require_api_roles(array $roles): array
     if (!$user) {
         campus_json(['error' => 'Please log in to continue.'], 401);
     }
-    if (!in_array($user['role'], $roles, true)) {
+    $allowedRoles = $roles;
+    if (in_array('student', $allowedRoles, true) && !in_array('staff', $allowedRoles, true)) {
+        $allowedRoles[] = 'staff';
+    }
+    if (!in_array($user['role'], $allowedRoles, true)) {
         campus_json(['error' => 'You do not have permission to access this page.'], 403);
     }
     return $user;
@@ -814,11 +851,20 @@ function campus_require_page_roles(array $roles): array
         header('Location: index.html');
         exit;
     }
-    if (!in_array($user['role'], $roles, true)) {
+    $allowedRoles = $roles;
+    if (in_array('student', $allowedRoles, true) && !in_array('staff', $allowedRoles, true)) {
+        $allowedRoles[] = 'staff';
+    }
+    if (!in_array($user['role'], $allowedRoles, true)) {
         header('Location: ' . ($user['role'] === 'admin' ? 'admin-dashboard.php' : 'student-overview.php'));
         exit;
     }
     return $user;
+}
+
+function campus_is_student_like_role(string $role): bool
+{
+    return in_array($role, ['student', 'staff'], true);
 }
 
 function campus_csrf_token(): string

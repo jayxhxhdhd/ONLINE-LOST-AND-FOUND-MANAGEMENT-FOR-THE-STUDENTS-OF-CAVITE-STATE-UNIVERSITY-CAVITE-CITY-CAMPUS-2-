@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'chatbot-widget.php';
+
 function campus_admin_navigation(string $active): void
 {
     $links = [
@@ -88,6 +90,7 @@ function campus_admin_topbar(array $user, string $csrfToken, bool $showNotificat
         }
       }, true);
     </script>
+    <?php campus_render_chatbot($user, $csrfToken); ?>
     <?php
 }
 ?>

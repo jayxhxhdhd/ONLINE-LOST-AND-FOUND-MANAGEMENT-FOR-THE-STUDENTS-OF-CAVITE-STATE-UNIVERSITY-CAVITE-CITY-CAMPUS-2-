@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#153f30">
   <title>ONLINE-LOST-AND-FOUND-MANAGEMENT-FOR-THE-STUDENTS-OF-CAVITE-STATE-UNIVERSITY-CAVITE-CITY-CAMPUS</title>
   <link rel="stylesheet" href="style.css">
+  <script src="chatbot.js" defer></script>
   <script>
     if (window.location.protocol === "file:") {
       window.location.replace(`http://127.0.0.1:8000/register.html${window.location.search}${window.location.hash}`);
@@ -60,11 +61,20 @@
       <section class="login-area register-area" aria-labelledby="register-heading">
         <div class="register-card">
           <p class="eyebrow"></p>
-          <h2 id="register-heading">Create your student account</h2>
-          <p class="login-intro">For students of CvSU Cavite City Campus.<br>Get started with your student details and campus email.</p>
+          <h2 id="register-heading">Create your account</h2>
+          <p class="login-intro">For students and staff of CvSU Cavite City Campus.<br>Choose your account type and use your campus email.</p>
 
           <form id="register-form">
             <div class="register-grid">
+              <div class="field">
+                <label for="account-type">Account type</label>
+                <select id="account-type" name="accountType" required>
+                  <option value="student" selected>Student</option>
+                  <option value="staff">Staff</option>
+                </select>
+                <p class="field-hint">Staff accounts have student-style access and cannot open admin pages.</p>
+              </div>
+
               <div class="field">
                 <label for="first-name">First name</label>
                 <input id="first-name" name="firstName" type="text" autocomplete="given-name" placeholder="Enter first name" required>
@@ -76,19 +86,20 @@
               </div>
 
               <div class="field">
-                <label for="student-number">Student number</label>
-                <input id="student-number" name="studentNumber" type="text" inputmode="numeric" pattern="[0-9]+" title="Enter your student number using digits only, without hyphens or spaces." autocomplete="off" placeholder="e.g. 202612345" required>
+                <label for="student-number">Student / staff ID number</label>
+                <input id="student-number" name="studentNumber" type="text" inputmode="text" pattern="[A-Za-z0-9-]+" title="Use letters, numbers, and hyphens only." autocomplete="off" placeholder="e.g. 202612345 or STAFF-0001" required>
               </div>
 
               <div class="field">
-                <label for="program">Program / course</label>
+                <label for="program">Program / office</label>
                 <select id="program" name="program" required>
-                  <option value="" selected disabled>Choose your program / course</option>
+                  <option value="" selected disabled>Choose your program / office</option>
                   <option value="BS Computer Science">BS Computer Science</option>
                   <option value="BS Information Technology">BS Information Technology</option>
                   <option value="BS Education">BS Education</option>
                   <option value="BS Hospitality Management">BS Hospitality Management</option>
                   <option value="BS Business Administrative">BS Business Administrative</option>
+                  <option value="Cavite City Campus Staff">Cavite City Campus Staff</option>
                 </select>
               </div>
             </div>
@@ -240,6 +251,7 @@
 
       const formData = new FormData(registerForm);
       const profile = {
+        accountType: String(formData.get("accountType")).trim().toLowerCase(),
         firstName: String(formData.get("firstName")).trim(),
         lastName: String(formData.get("lastName")).trim(),
         studentNumber: String(formData.get("studentNumber")).trim(),

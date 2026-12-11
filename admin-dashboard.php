@@ -104,7 +104,7 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . 'admin-shell.php';
           </section>
           <section class="admin-overview-card" aria-labelledby="accounts-overview-heading">
             <div class="admin-overview-heading">
-              <div><h2 id="accounts-overview-heading">Student accounts</h2><p>Recently registered students</p></div>
+              <div><h2 id="accounts-overview-heading">Student and staff accounts</h2><p>Recently registered student and staff accounts</p></div>
             </div>
             <div class="admin-activity-list" id="account-overview-list" aria-live="polite"></div>
           </section>
@@ -255,9 +255,9 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . 'admin-shell.php';
     function renderAccounts(users) {
       const list = document.querySelector("#account-overview-list");
       list.replaceChildren();
-      const students = users.filter((user) => user.role === "student").slice(0, 3);
+      const students = users.filter((user) => user.role !== "admin").slice(0, 3);
       if (students.length === 0) {
-        list.append(makeOverviewItem("No student accounts yet", "Registered students will appear here", "", "♙"));
+        list.append(makeOverviewItem("No student or staff accounts yet", "Registered portal users will appear here", "", "♙"));
         return;
       }
       for (const student of students) {
@@ -408,7 +408,7 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . 'admin-shell.php';
         if (!itemResponse.ok) throw new Error(itemResult.error || "Could not load reports.");
         if (!claimResponse.ok) throw new Error(claimResult.error || "Could not load ownership claims.");
         if (!smartMatchResponse.ok) throw new Error(smartMatchResult.error || "Could not load smart match suggestions.");
-        document.querySelector("#student-count").textContent = summary.summary.student;
+        document.querySelector("#student-count").textContent = Number(summary.summary.student || 0) + Number(summary.summary.staff || 0);
         document.querySelector("#pending-report-count").textContent = summary.items.pending;
         document.querySelector("#found-report-count").textContent = summary.items.found;
         renderItemReviews(itemResult.items);

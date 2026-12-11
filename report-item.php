@@ -29,7 +29,6 @@ if ($isAdmin) {
           
           <p class="profile-notice" role="status">Your report was submitted and is awaiting admin approval. It is listed below for review.</p>
             
-          <?php endif; ?>
           <div class="report-layout report-start-layout">
             <section class="profile-card report-type-picker" id="report-type-picker" aria-label="Choose a report type">
               <div class="report-type-options">

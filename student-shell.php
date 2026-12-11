@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'chatbot-widget.php';
+
 function campus_student_sidebar(string $active, string $csrfToken): void
 {
     $links = [
@@ -142,6 +144,7 @@ function campus_student_topbar(array $user): void
         loadNotifications();
       })();
     </script>
+    <?php campus_render_chatbot($user, campus_csrf_token()); ?>
     <?php
 }
 ?>

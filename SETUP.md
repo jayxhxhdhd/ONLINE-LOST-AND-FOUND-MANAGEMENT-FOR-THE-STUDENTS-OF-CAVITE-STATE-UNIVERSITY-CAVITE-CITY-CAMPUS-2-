@@ -13,7 +13,8 @@ Campus Finds is a plain PHP application (not Laravel). Its backend uses MySQL or
 2. Open PowerShell in this project folder and run:
 
    ```powershell
-   & 'C:\xampp\php\php.exe' -d post_max_size=32M -d memory_limit=128M -S 127.0.0.1:8000
+   New-Item -ItemType Directory -Force .runtime-sessions | Out-Null
+   & 'C:\xampp\php\php.exe' -d post_max_size=32M -d memory_limit=128M -d upload_tmp_dir="$PWD\.runtime-sessions" -S 127.0.0.1:8000
    ```
 
 3. Keep the terminal open and visit [http://127.0.0.1:8000](http://127.0.0.1:8000).
@@ -90,7 +91,8 @@ $secureMailPassword = Read-Host 'Gmail App Password' -AsSecureString
 $mailPasswordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureMailPassword)
 try {
   $env:CAMPUS_FINDS_SMTP_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($mailPasswordPointer)
-  & 'C:\xampp\php\php.exe' -S 127.0.0.1:8000
+  New-Item -ItemType Directory -Force .runtime-sessions | Out-Null
+  & 'C:\xampp\php\php.exe' -d upload_tmp_dir="$PWD\.runtime-sessions" -S 127.0.0.1:8000
 } finally {
   Remove-Item Env:CAMPUS_FINDS_SMTP_USER -ErrorAction SilentlyContinue
   Remove-Item Env:CAMPUS_FINDS_SMTP_PASSWORD -ErrorAction SilentlyContinue
@@ -120,11 +122,11 @@ try {
 
 Run this once for each authorized administrator. The script runs only in the command line, requires a `@cvsu.edu.ph` email and a 12-character minimum password, and will not overwrite an existing account. On a hosted server, run it through the provider's secure shell/CLI and configure the database environment variables first.
 
-Students can then create accounts at `register.html` using their CvSU email and log in at `index.html`. Successful logins are routed by the database role. Student pages and School Admin pages are protected by server-side role checks. An authorized School Admin can change account roles from **Registered accounts**; admins cannot change their own role or demote the last School Admin.
+Students and staff can then create accounts at `register.html` using their CvSU email and log in at `index.html`. Successful logins are routed by the database role. Student-style pages, Staff pages, and School Admin pages are protected by server-side role checks. Staff accounts have the same student-style access and cannot open the School Admin pages. An authorized School Admin can change account roles from **Registered accounts**; admins cannot change their own role or demote the last School Admin.
 
 ## Optional local demo accounts
 
-For local demonstrations only, run `& 'C:\xampp\php\php.exe' '.\seed-demo-accounts.php'` from the project folder. This creates one Student and one School Admin using strong randomly generated passwords, stores only password hashes, and displays the credentials once in the terminal. It refuses to overwrite an existing demo account. Do not use demo accounts on a public deployment.
+For local demonstrations only, run `& 'C:\xampp\php\php.exe' '.\seed-demo-accounts.php'` from the project folder. This creates one Student, one Staff account, and one School Admin using strong randomly generated passwords, stores only password hashes, and displays the credentials once in the terminal. It refuses to overwrite an existing demo account. Do not use demo accounts on a public deployment.
 
 ## Lost-and-found workflow
 
@@ -149,7 +151,8 @@ $secureKey = Read-Host 'Gemini API key' -AsSecureString
 $keyPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureKey)
 try {
   $env:CAMPUS_FINDS_GEMINI_API_KEY = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($keyPointer)
-  & 'C:\xampp\php\php.exe' -S 127.0.0.1:8000
+  New-Item -ItemType Directory -Force .runtime-sessions | Out-Null
+  & 'C:\xampp\php\php.exe' -d upload_tmp_dir="$PWD\.runtime-sessions" -S 127.0.0.1:8000
 } finally {
   Remove-Item Env:CAMPUS_FINDS_GEMINI_API_KEY -ErrorAction SilentlyContinue
   [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($keyPointer)
@@ -157,6 +160,10 @@ try {
 ```
 
 Keep the key in the hosting provider's private environment settings on a deployed site. Never place it in browser code or commit it to source control. If no key is configured, report submission and photo uploads continue to work; only AI suggestions are unavailable.
+
+### ONLINE LOST AND FOUND
+
+The floating **ONLINE LOST AND FOUND** assistant is available throughout the portal. It calls the first-party `POST /chatbot-api.php` endpoint, which runs locally with no external AI key. It can search authorized lost/found reports, explain how to submit a report or ownership claim, and summarize the signed-in user's report and claim statuses. Portal data stays inside the application.
 
 ### Local machine-learning match suggestions
 

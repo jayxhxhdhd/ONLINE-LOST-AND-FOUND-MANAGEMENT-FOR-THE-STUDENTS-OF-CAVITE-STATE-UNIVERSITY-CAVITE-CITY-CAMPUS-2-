@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'app.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'email.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'chatbot-service.php';
 
 function campus_decode_item_image(mixed $imageDataUrl, int $maxBytes = 10 * 1024 * 1024): array
 {
@@ -145,7 +146,7 @@ try {
         $isMine = (bool) $item['is_mine'];
         $item['can_claim'] = $item['item_type'] === 'found'
             && $item['status'] === 'published'
-            && $viewer['role'] === 'student'
+            && campus_is_student_like_role($viewer['role'])
             && !$isMine
             && $item['my_claim_status'] === null;
         campus_json(['item' => $item]);
@@ -378,7 +379,7 @@ try {
         $counts = $database->query(
             "SELECT role, COUNT(*) AS total FROM users GROUP BY role"
         )->fetchAll();
-        $summary = ['student' => 0, 'admin' => 0];
+        $summary = ['student' => 0, 'staff' => 0, 'admin' => 0];
         foreach ($counts as $count) {
             $summary[$count['role']] = (int) $count['total'];
         }
@@ -494,6 +495,22 @@ try {
     $input = json_decode(file_get_contents('php://input') ?: '', true);
     if (!is_array($input)) {
         campus_json(['error' => 'Invalid request data.'], 400);
+    }
+
+    if ($action === 'chatbot') {
+        $message = trim(campus_input_text($input, 'message'));
+        $messageLength = function_exists('mb_strlen') ? mb_strlen($message, 'UTF-8') : strlen($message);
+        if ($messageLength > 1000) {
+            campus_json(['error' => 'Keep your message under 1,000 characters.'], 422);
+        }
+        $now = microtime(true);
+        $lastRequest = (float) ($_SESSION['chatbot_last_request'] ?? 0);
+        if ($lastRequest > 0 && ($now - $lastRequest) < 0.8) {
+            campus_json(['error' => 'Please wait a moment before sending another message.'], 429);
+        }
+        $_SESSION['chatbot_last_request'] = $now;
+        $answer = campus_chatbot_reply($message, campus_current_user());
+        campus_json($answer);
     }
 
     if ($action === 'forgot-password') {
@@ -753,7 +770,7 @@ try {
         session_regenerate_id(true);
         $_SESSION['user_id'] = (int) $user['id'];
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-        if ($user['role'] === 'student') {
+        if (campus_is_student_like_role($user['role'])) {
             $loginHistory = campus_db()->prepare('INSERT INTO login_history (user_id) VALUES (:user_id)');
             $loginHistory->execute(['user_id' => $user['id']]);
         }
@@ -795,6 +812,7 @@ try {
             campus_json(['error' => 'Email verification is not configured. Contact the site administrator.'], 503);
         }
 
+        $accountType = strtolower(trim(campus_input_text($input, 'accountType')));
         $profile = [
             'first_name' => trim(campus_input_text($input, 'firstName')),
             'last_name' => trim(campus_input_text($input, 'lastName')),
@@ -805,13 +823,14 @@ try {
         $password = campus_input_text($input, 'password');
 
         if (
+            !in_array($accountType, ['student', 'staff'], true) ||
             in_array('', $profile, true) ||
             !filter_var($profile['email'], FILTER_VALIDATE_EMAIL) ||
             !str_ends_with($profile['email'], '@cvsu.edu.ph') ||
             strlen($password) < 8 ||
             strlen($password) > 72
         ) {
-            campus_json(['error' => 'Enter valid student details and a password between 8 and 72 characters.'], 422);
+            campus_json(['error' => 'Enter valid student or staff details and a password between 8 and 72 characters.'], 422);
         }
 
         $database = campus_db();
@@ -837,26 +856,29 @@ try {
 
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $registration = $profile + [
+            'role' => $accountType,
             'password_hash' => password_hash($password, PASSWORD_DEFAULT),
             'code_hash' => password_hash($code, PASSWORD_DEFAULT),
         ];
         $saveRegistrationSql = campus_db_driver() === 'pgsql'
             ? "INSERT INTO pending_registrations
-                (email, first_name, last_name, student_number, program, password_hash, code_hash, expires_at, requested_at, attempts)
+                (email, first_name, last_name, student_number, program, role, password_hash, code_hash, expires_at, requested_at, attempts)
              VALUES
-                (:email, :first_name, :last_name, :student_number, :program, :password_hash, :code_hash,
+                (:email, :first_name, :last_name, :student_number, :program, :role, :password_hash, :code_hash,
                  CURRENT_TIMESTAMP + INTERVAL '10 minutes', CURRENT_TIMESTAMP, 0)
              ON CONFLICT (email) DO UPDATE SET first_name = EXCLUDED.first_name, last_name = EXCLUDED.last_name,
                  student_number = EXCLUDED.student_number, program = EXCLUDED.program,
+                 role = EXCLUDED.role,
                  password_hash = EXCLUDED.password_hash, code_hash = EXCLUDED.code_hash,
                  expires_at = EXCLUDED.expires_at, requested_at = EXCLUDED.requested_at, attempts = 0"
             : 'INSERT INTO pending_registrations
-                (email, first_name, last_name, student_number, program, password_hash, code_hash, expires_at, requested_at, attempts)
+                (email, first_name, last_name, student_number, program, role, password_hash, code_hash, expires_at, requested_at, attempts)
              VALUES
-                (:email, :first_name, :last_name, :student_number, :program, :password_hash, :code_hash,
+                (:email, :first_name, :last_name, :student_number, :program, :role, :password_hash, :code_hash,
                  DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 10 MINUTE), CURRENT_TIMESTAMP, 0)
              ON DUPLICATE KEY UPDATE first_name = VALUES(first_name), last_name = VALUES(last_name),
                  student_number = VALUES(student_number), program = VALUES(program),
+                 role = VALUES(role),
                  password_hash = VALUES(password_hash), code_hash = VALUES(code_hash),
                  expires_at = VALUES(expires_at), requested_at = VALUES(requested_at), attempts = 0';
         $saveRegistration = $database->prepare($saveRegistrationSql);
@@ -934,7 +956,7 @@ try {
         $database->beginTransaction();
         try {
             $pendingQuery = $database->prepare(
-                'SELECT email, first_name, last_name, student_number, program, password_hash, code_hash
+                'SELECT email, first_name, last_name, student_number, program, role, password_hash, code_hash
                  FROM pending_registrations
                  WHERE email = :email AND expires_at > CURRENT_TIMESTAMP AND attempts < 5
                  FOR UPDATE'
@@ -957,7 +979,7 @@ try {
 
             $createAccount = $database->prepare(
                 'INSERT INTO users (first_name, last_name, student_number, program, email, password_hash, role)
-                 VALUES (:first_name, :last_name, :student_number, :program, :email, :password_hash, \'student\')'
+                 VALUES (:first_name, :last_name, :student_number, :program, :email, :password_hash, :role)'
             );
             try {
                 $createAccount->execute([
@@ -967,6 +989,7 @@ try {
                     'program' => $pending['program'],
                     'email' => $pending['email'],
                     'password_hash' => $pending['password_hash'],
+                    'role' => $pending['role'],
                 ]);
             } catch (PDOException $error) {
                 if (campus_is_unique_violation($error)) {
@@ -1293,7 +1316,7 @@ try {
         $admin = campus_require_api_role('admin');
         $userId = filter_var($input['userId'] ?? null, FILTER_VALIDATE_INT);
         $role = campus_input_text($input, 'role');
-        if (!$userId || !in_array($role, ['student', 'admin'], true)) {
+        if (!$userId || !in_array($role, ['student', 'staff', 'admin'], true)) {
             campus_json(['error' => 'Choose a valid account and role.'], 422);
         }
         if ($userId === (int) $admin['id']) {
@@ -1314,7 +1337,7 @@ try {
                 $database->commit();
                 campus_json(['message' => 'This account already has that role.']);
             }
-            if ($account['role'] === 'admin' && $role === 'student') {
+            if ($account['role'] === 'admin' && $role !== 'admin') {
                 $adminCount = (int) $database->query("SELECT COUNT(*) FROM users WHERE role = 'admin'")->fetchColumn();
                 if ($adminCount <= 1) {
                     $database->rollBack();

@@ -25,16 +25,31 @@ $accounts = [
         'email' => 'ashjecel.admin@cvsu.edu.ph',
         'role' => 'admin',
     ],
+    [
+        'first_name' => 'Demo',
+        'last_name' => 'Staff',
+        'student_number' => 'STAFF-0001',
+        'program' => 'Cavite City Campus Staff',
+        'email' => 'demo.staff@cvsu.edu.ph',
+        'role' => 'staff',
+    ],
 ];
 
 $database = campus_db();
 $check = $database->prepare('SELECT email FROM users WHERE email = :email');
+$accountsToCreate = [];
+$existingEmails = [];
 foreach ($accounts as $account) {
     $check->execute(['email' => $account['email']]);
     if ($check->fetch()) {
-        fwrite(STDERR, "A demo account already exists; no accounts or passwords were changed.\n");
-        exit(1);
+        $existingEmails[] = $account['email'];
+        continue;
     }
+    $accountsToCreate[] = $account;
+}
+if ($accountsToCreate === []) {
+    fwrite(STDERR, "All demo accounts already exist; no accounts or passwords were changed.\n");
+    exit(1);
 }
 
 $passwords = [];
@@ -45,7 +60,7 @@ $insert = $database->prepare(
 
 $database->beginTransaction();
 try {
-    foreach ($accounts as $account) {
+    foreach ($accountsToCreate as $account) {
         $password = rtrim(strtr(base64_encode(random_bytes(12)), '+/', '-_'), '=');
         $passwords[$account['email']] = $password;
         $insert->execute($account + ['password_hash' => password_hash($password, PASSWORD_DEFAULT)]);
@@ -59,6 +74,15 @@ try {
 }
 
 fwrite(STDOUT, "Demo accounts created. Save these generated passwords; they are shown only once.\n");
-fwrite(STDOUT, "Student: {$accounts[0]['email']} / {$passwords[$accounts[0]['email']]}\n");
-fwrite(STDOUT, "School Admin: {$accounts[1]['email']} / {$passwords[$accounts[1]['email']]}\n");
+if ($existingEmails !== []) {
+    fwrite(STDOUT, "Existing demo accounts were left unchanged: " . implode(', ', $existingEmails) . "\n");
+}
+foreach ($accountsToCreate as $account) {
+    $label = match ($account['role']) {
+        'admin' => 'School Admin',
+        'staff' => 'Staff',
+        default => 'Student',
+    };
+    fwrite(STDOUT, "{$label}: {$account['email']} / {$passwords[$account['email']]}\n");
+}
 fwrite(STDOUT, "Local development only. Delete these accounts before any public deployment.\n");
